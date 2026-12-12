@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
-const api = "http://127.0.0.1:8000/api/v1";
+const api = process.env.E2E_API_BASE_URL ?? "http://127.0.0.1:8000/api/v1";
 const owned: string[] = [];
 test.afterEach(async ({ request }) => {
   for (const id of owned.splice(0)) await request.delete(`${api}/forms/${id}`);

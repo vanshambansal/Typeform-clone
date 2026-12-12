@@ -47,7 +47,9 @@ export function SummaryCards({ summary }: { summary: ResultsSummary }) {
             <div className="distribution">
               {question.distribution.map((item) => (
                 <div key={String(item.value)}>
-                  <span className="distribution-label">{item.label}</span>
+                  <span className="distribution-label" title={item.label}>
+                    {item.label}
+                  </span>
                   <div className="distribution-track">
                     <span style={{ width: `${item.percentage}%` }} />
                   </div>

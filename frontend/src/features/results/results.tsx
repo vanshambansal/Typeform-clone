@@ -6,6 +6,13 @@ import { useDeferredValue, useState } from "react";
 import { ErrorState, LoadingState } from "@/components/brand";
 import { FormHeader } from "@/components/form-header";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -37,6 +44,7 @@ export function Results({ id }: { id: string }) {
   const [page, setPage] = useState(1);
   const [selectedResponse, setSelectedResponse] = useState<string | null>(null);
   const [selectedPartial, setSelectedPartial] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const versionId = selectedVersion ?? versions.data?.items[0]?.id ?? "";
   const available = Boolean(versions.data?.items.length);
   const activity = useQuery({
@@ -57,9 +65,17 @@ export function Results({ id }: { id: string }) {
     enabled: available && tab === "summary" && Boolean(versionId),
     staleTime: 0,
   });
-  function refresh() {
-    for (const key of ["draft", "versions", "responses", "summary", "activity"])
-      client.invalidateQueries({ queryKey: [key, id] });
+  async function refresh() {
+    setRefreshing(true);
+    try {
+      await Promise.all(
+        ["draft", "versions", "responses", "summary", "activity"].map((key) =>
+          client.invalidateQueries({ queryKey: [key, id] }),
+        ),
+      );
+    } finally {
+      setRefreshing(false);
+    }
   }
   function changeTab(next: ResultsTab) {
     setTab(next);
@@ -279,33 +295,47 @@ export function Results({ id }: { id: string }) {
             </>
           )}
           <div className="results-filters">
-            <label>
-              Version
-              <select
-                aria-label="Results version"
+            <div className="results-version-filter">
+              <span>Version</span>
+              <Select
                 disabled={!available}
-                value={versionId}
-                onChange={(event) => {
-                  setSelectedVersion(event.target.value);
+                value={versionId || "all"}
+                onValueChange={(value) => {
+                  setSelectedVersion(value === "all" ? "" : value);
                   setPage(1);
                 }}
               >
-                {tab !== "summary" && <option value="">All versions</option>}
-                {versions.data.items.map((version) => (
-                  <option key={version.id} value={version.id}>
-                    Version {version.version_number}
-                    {version.is_active ? " - Live" : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <SelectTrigger
+                  aria-label="Results version"
+                  className="results-version-select"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {tab !== "summary" && (
+                    <SelectItem value="all">All versions</SelectItem>
+                  )}
+                  {versions.data.items.map((version) => (
+                    <SelectItem key={version.id} value={version.id}>
+                      Version {version.version_number}
+                      {version.is_active ? " - Live" : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <button
               className="icon-button"
               aria-label="Refresh results"
               title="Refresh results"
               onClick={refresh}
+              disabled={refreshing}
+              aria-busy={refreshing}
             >
-              <RefreshCw size={17} />
+              <RefreshCw
+                size={17}
+                className={refreshing ? "animate-spin" : undefined}
+              />
             </button>
             {tab !== "performance" && (
               <button

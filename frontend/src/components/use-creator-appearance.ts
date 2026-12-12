@@ -6,10 +6,9 @@ export function useCreatorAppearance() {
   useEffect(() => {
     try {
       document.documentElement.dataset.theme =
-        localStorage.getItem("creator-appearance") ??
-        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        localStorage.getItem("creator-appearance") ?? "light";
     } catch {
-      /* System styling remains available when storage is blocked. */
+      document.documentElement.dataset.theme = "light";
     }
   }, []);
   return () => {

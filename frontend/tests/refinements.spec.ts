@@ -5,7 +5,7 @@ import {
   type Page,
 } from "@playwright/test";
 
-const api = "http://127.0.0.1:8000/api/v1";
+const api = process.env.E2E_API_BASE_URL ?? "http://127.0.0.1:8000/api/v1";
 const owned: string[] = [];
 test("creator switches stay inside their tracks and desktop sharing fits", async ({
   page,
@@ -298,6 +298,81 @@ test("response search, column resizing and side-panel navigation work together",
   await expect(
     page.getByRole("button", { name: "Previous response", exact: true }),
   ).toBeEnabled();
+  await detail.getByRole("button", { name: "Close", exact: true }).click();
+  const added = await request.post(
+    `${api}/public/forms/${form.slug}/responses`,
+    {
+      data: {
+        version_id: form.published.version_id,
+        request_key: crypto.randomUUID(),
+        answers: [
+          {
+            question_id: form.published.definition.questions[0].id,
+            value: "Gamma after refresh",
+          },
+        ],
+      },
+    },
+  );
+  expect(added.ok()).toBe(true);
+  await page
+    .getByRole("button", { name: "Refresh results", exact: true })
+    .click();
+  await expect(page.locator(".responses-table tbody tr")).toHaveCount(3);
+  await expect(page.locator(".responses-table")).toContainText(
+    "Gamma after refresh",
+  );
+  await page.getByRole("combobox", { name: "Results version" }).click();
+  await page.getByRole("option", { name: "All versions", exact: true }).click();
+  await expect(
+    page.locator(".responses-table th").filter({ hasText: /^Version$/ }),
+  ).toBeVisible();
+});
+
+test("summary text and version controls remain readable and contained on narrow screens", async ({
+  page,
+  request,
+}) => {
+  const form = await fixture(request, [
+    "number",
+    "multiple_choice",
+    "short_text",
+  ]);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(`/forms/${form.id}/results`);
+  await page
+    .getByRole("button", { name: "Response summary", exact: true })
+    .click();
+  await expect(page.locator(".summary-card")).toHaveCount(3);
+  expect(
+    await page
+      .locator(".summary-card h2")
+      .first()
+      .evaluate((element) => parseFloat(getComputedStyle(element).fontSize)),
+  ).toBeGreaterThanOrEqual(16);
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(
+      await page
+        .locator(".numeric-summary")
+        .evaluate((element) => element.scrollWidth <= element.clientWidth),
+    ).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await page
+    .getByRole("button", { name: "Toggle dark mode", exact: true })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("combobox", { name: "Results version" }).click();
+  await expect(
+    page.getByRole("option", { name: "Version 1 - Live", exact: true }),
+  ).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
 test("device previews restart without storing responses and final keyboard submission is explicit", async ({

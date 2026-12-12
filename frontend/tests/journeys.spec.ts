@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
-const apiBase = "http://127.0.0.1:8000/api/v1";
+const apiBase = process.env.E2E_API_BASE_URL ?? "http://127.0.0.1:8000/api/v1";
 const ownedForms: string[] = [];
 
 test("question limit disables adding and duplicating before a save fails", async ({
@@ -35,7 +35,9 @@ test("reopening a visited builder reads the latest saved title", async ({
   await page
     .getByRole("link", { name: "Back to workspace", exact: true })
     .click();
-  await expect(page).toHaveURL("http://127.0.0.1:3000/");
+  await expect(page).toHaveURL(
+    new URL("/", process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000").href,
+  );
   const remote = await (
     await request.get(`${apiBase}/forms/${form.id}/draft`)
   ).json();
