@@ -737,15 +737,17 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px;
+  padding: 9px;
+  min-height: 48px;
   border-radius: 4px;
 }
 .canvas-option .choice-letter {
-  font-size: 11px;
+  font-size: 13px;
   background: var(--background);
   border-color: #b7adbf;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
 }
 .canvas-option input {
   width: 100%;
@@ -753,7 +755,8 @@
   background: none;
   border: 0;
   outline: none;
-  font-size: 16px;
+  font-size: 20px;
+  line-height: 28px;
   color: #65546d;
 }
 .canvas-option-actions {
@@ -1195,15 +1198,15 @@
     font-size: 18px;
   }
   .canvas-option input {
-    font-size: 13px;
+    font-size: 18px;
   }
   .canvas-option {
     gap: 4px;
   }
   .canvas-option .choice-letter {
-    width: 16px;
-    height: 16px;
-    font-size: 9px;
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
   }
   .preview-header > span {
     display: none;
