@@ -12,6 +12,7 @@ from starlette.exceptions import HTTPException
 
 from app.config import Settings
 from app.database import make_engine
+from app.documentation import configure_documentation
 from app.errors import AppError
 from app.routers import forms, public_forms, results
 
@@ -20,7 +21,10 @@ logger = logging.getLogger(__name__)
 
 def create_app(database_path: Path | None = None) -> FastAPI:
     settings = Settings(**({"database_path": database_path} if database_path else {}))
-    application = FastAPI(title="Typeform clone API", version="0.1.0")
+    application = FastAPI(
+        title="Typeform clone API", version="0.1.0", docs_url=None, redoc_url=None
+    )
+    configure_documentation(application)
     application.state.engine = make_engine(settings.resolved_database_path)
     application.state.session_factory = sessionmaker(
         application.state.engine, expire_on_commit=False

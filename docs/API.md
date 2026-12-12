@@ -1,6 +1,8 @@
 # API contracts
 
-Base path: `/api/v1`. Local interactive schema: `http://127.0.0.1:8000/docs`; OpenAPI: `/openapi.json`. The shared demo has no creator authentication. `backend/app/routers/` is the owning implementation.
+Base path: `/api/v1`. [Live interactive documentation](https://vansham-typeform-api.indiasouthcentral.cloudapp.azure.com/docs); locally: `http://127.0.0.1:8000/docs`. OpenAPI: `/openapi.json`. The shared demo has no creator authentication. `backend/app/routers/` is the owning implementation.
+
+Swagger UI assets are served from `/static/docs/` on the backend itself, without a CDN or external schema validator. The pinned version, checksums and license notices are in [`backend/app/static/docs/`](../backend/app/static/docs/README.md). `/api/v1` alone has no handler and correctly returns 404; use `/api/v1/health` for readiness.
 
 ## Routes
 
