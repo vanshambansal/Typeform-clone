@@ -1,65 +1,72 @@
-# Typeform Clone
+<h1 align="center">Typeform Clone</h1>
 
-A conversational form builder with a Typeform-inspired workspace, inline editing and one-question-at-a-time responses. Built for a full-stack engineering assignment with **Next.js, TypeScript, FastAPI and native SQLite**.
+<p align="center">
+  Create forms. Publish conversations. Explore responses.
+</p>
 
-**[Open live demo](https://typeform-clone-wine.vercel.app/)** | [Interactive API](https://vansham-typeform-api.indiasouthcentral.cloudapp.azure.com/docs) | [Feature coverage](docs/FEATURES.md)
+<p align="center">
+  <a href="https://typeform-clone-wine.vercel.app/"><strong>Live Demo</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://vansham-typeform-api.indiasouthcentral.cloudapp.azure.com/docs">API Documentation</a>
+  &nbsp;·&nbsp;
+  <a href="docs/SCREENSHOTS.md">Screenshots</a>
+</p>
 
-The creator is a shared demonstration workspace without authentication. Use synthetic data and create your own form to explore editing. Existing sample forms make the respondent and results flows immediately available.
+A full-stack recreation of Typeform's workspace, form builder and conversational respondent experience, built with **Next.js, TypeScript, FastAPI and SQLite**.
 
-![Inline form builder with question outline, editable choices and settings](docs/screenshots/builder.png)
+![Form builder with inline editing, question outline and settings](docs/screenshots/builder.png)
+
+> **Try the demo:** open a sample form to preview the experience, or create your own form to explore the builder. The creator workspace is shared and has no login; use synthetic data.
 
 ## Features
 
-- **Workspace:** create, rename, duplicate and delete forms; search, sort and switch list/grid views.
-- **Builder:** eight required question types, inline editing, drag sorting, required/help text, text limits and desktop/tablet/mobile preview.
-- **Publishing:** revision-checked autosave, private drafts, explicit publication, stable links and close/reopen controls.
-- **Respondent:** focused questions, transitions, keyboard navigation, progress, validation and backwards navigation.
-- **Results:** historical answers, version filters, search, summaries, partials, attachment downloads and CSV export.
+- **Form management:** create, rename, duplicate and delete forms; search, sort and switch between list and grid views.
+- **Form builder:** add, edit, delete and drag-reorder questions and choices; configure descriptions, required answers and text limits.
+- **Live preview:** try the respondent experience on desktop, tablet and mobile without saving test responses.
+- **Publishing and sharing:** autosave drafts, publish to a stable public link, and close or reopen response collection.
+- **Respondent experience:** one question at a time, animated transitions, keyboard navigation, progress, validation and a thank-you screen.
+- **Results:** view submissions, inspect individual answers and review per-question summaries with historical version filters.
 
-All **six assignment bonuses** are implemented: conditional branching, custom themes, CSV export, partial tracking/completion rate, file upload and persistent creator dark mode. New visitors start in light mode. [Supported scope and limits](docs/FEATURES.md).
+**Question types:** Short Text, Long Text, Multiple Choice, Dropdown, Email, Number, Yes/No and Rating. File Upload is included as a bonus.
 
-## Application tour
+### Implemented bonuses
 
-| Workspace | Respondent |
-| --- | --- |
-| ![Workspace with searchable forms](docs/screenshots/workspace.png) | ![Focused respondent flow](docs/screenshots/respondent.png) |
+- Conditional branching
+- Custom colours, fonts and backgrounds
+- CSV export
+- Partial-response tracking and completion rate
+- File uploads
+- Persistent creator dark mode, with light mode as the default
 
-| Sharing | Results |
-| --- | --- |
-| ![Publication and public link](docs/screenshots/sharing.png) | ![Historical response table](docs/screenshots/results.png) |
+[Feature coverage and supported limits](docs/FEATURES.md) · [Application screenshot gallery](docs/SCREENSHOTS.md)
 
-Screenshots use synthetic data from the actual application. [Full gallery](docs/SCREENSHOTS.md).
-
-## Stack and architecture
+## Technology stack
 
 | Layer | Technologies |
-| --- | --- |
-| Frontend | Next.js App Router, React, TypeScript, Tailwind CSS, customised shadcn/Radix controls |
-| State and interaction | TanStack Query, editor reducer, dnd-kit, Motion, Sonner |
-| Backend | FastAPI, Pydantic, synchronous SQLAlchemy, Alembic |
-| Storage | Native SQLite, including capped attachment bytes |
-| Verification | pytest/HTTPX, Ruff, Playwright, TypeScript, ESLint, Prettier, GitHub Actions |
-| Hosting | Vercel frontend; Azure VM with systemd and Caddy for the API |
+| :--- | :--- |
+| Frontend | Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui and Radix |
+| State and interactions | TanStack Query, editor reducer, dnd-kit, Motion and Sonner |
+| Backend | FastAPI, Pydantic and SQLAlchemy |
+| Database | Native SQLite with Alembic migrations |
+| Hosting | Vercel frontend; Azure VM with systemd and Caddy HTTPS |
 
-The browser calls FastAPI directly. Next.js handles routes and presentation; Python services validate requests and own database transactions. Publishing copies an immutable version, so later edits cannot change historical answers. Retry keys prevent duplicate submissions after a lost acknowledgement.
+## Local setup
 
-Eight tables hold forms, versions, questions, choices, submissions, answers, attachments and partial sessions. [Architecture and code flow](docs/ARCHITECTURE.md) | [Database diagram and constraints](docs/DATABASE.md).
+**Prerequisites:** Git, Node.js/npm and Python 3.12. Verified with Node **22.18.0** and Python **3.12.5**. No cloud account or API key is required.
 
-The API is under `/api/v1`: `POST /forms` creates a draft, `PUT /forms/{id}/draft` saves it, `POST /forms/{id}/publish` publishes, and `POST /public/forms/{slug}/responses` submits answers. [Complete contracts and payloads](docs/API.md).
-
-## Run locally
-
-Requires Git, Node.js/npm and Python 3.12. Verified versions: **Node 22.18.0 / Python 3.12.5**. No cloud account or API key is required.
+### 1. Clone the repository
 
 ```sh
 git clone https://github.com/vanshambansal/Typeform-clone.git
 cd Typeform-clone
 ```
 
-<details>
-<summary><strong>Backend - terminal 1 (Windows PowerShell)</strong></summary>
+### 2. Start the backend
 
-Start from the repository root:
+Choose your operating system below. Run these commands from the repository root and keep the terminal open.
+
+<details>
+<summary><strong>Windows PowerShell</strong></summary>
 
 ```powershell
 cd backend
@@ -73,9 +80,7 @@ py -3.12 -m venv .venv
 </details>
 
 <details>
-<summary><strong>Backend - terminal 1 (Linux/macOS)</strong></summary>
-
-Start from the repository root:
+<summary><strong>Linux / macOS</strong></summary>
 
 ```sh
 cd backend
@@ -88,7 +93,11 @@ python3.12 -m venv .venv
 
 </details>
 
-In a **second terminal at the repository root**:
+The seed command is optional. It creates two published sample forms and 13 synthetic responses.
+
+### 3. Start the frontend
+
+Open a second terminal at the repository root:
 
 ```sh
 cd frontend
@@ -96,30 +105,81 @@ npm ci
 npm run dev
 ```
 
-Keep both servers running. Open [the workspace](http://127.0.0.1:3000) and [local API docs](http://127.0.0.1:8000/docs). Seeding is optional; it adds two published forms and 13 synthetic responses. [Detailed setup, command explanations and everyday restarts](docs/SETUP.md).
+Open **[http://127.0.0.1:3000](http://127.0.0.1:3000)**. The API runs on port **8000**, with interactive documentation at **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)**.
 
-Local defaults connect ports 3000 and 8000 without `.env` files. The tracked examples are templates. For overrides, use ignored `frontend/.env.local` and `backend/.env`; hosted variables are configured in each service. Set `NEXT_PUBLIC_API_BASE_URL` before building the frontend. [Environment variables and deployment](docs/DEPLOYMENT.md).
+Local defaults connect both services without environment files. To override them, copy the tracked examples to ignored `frontend/.env.local` and `backend/.env`. Set `NEXT_PUBLIC_API_BASE_URL` before building a deployed frontend.
 
-## Verification
+[Detailed setup and command explanations](docs/SETUP.md) · [Environment variables and deployment](docs/DEPLOYMENT.md)
 
-**57 backend tests and 24 browser journeys**, plus type, lint, formatting and production-build checks. All 24 journeys also passed against the deployed Vercel/Azure application on 2026-12-13. Coverage includes publication/history, validation, retries, autosave conflicts, all question types, bonuses, responsive controls, refresh and self-hosted Swagger. [Verification report and commands](docs/TESTING.md) | [GitHub Actions](https://github.com/vanshambansal/Typeform-clone/actions/workflows/verify.yml).
+## Architecture
 
-## Deployment and documentation
+```mermaid
+flowchart LR
+    UI["Next.js UI in the browser"] -->|"JSON over HTTPS"| API["FastAPI"]
+    API -->|"SQLAlchemy transactions"| DB[("Persistent SQLite")]
+```
 
-The frontend is hosted on Vercel. The API runs on an Azure VM behind Caddy HTTPS, supervised by systemd. SQLite resides outside the checkout so updating application code preserves data. [Configuration, safe updates, backups and rollback](docs/DEPLOYMENT.md).
+The browser calls FastAPI directly. The frontend owns presentation and interaction state; backend services own validation, publishing and persistence.
 
-| Guide | Contents |
-| --- | --- |
-| [Architecture](docs/ARCHITECTURE.md) | Responsibilities, state ownership, code map and publication sequence |
-| [Database](docs/DATABASE.md) | ER diagram, constraints and historical integrity |
-| [API](docs/API.md) | Routes, write payloads and error contracts |
-| [Features](docs/FEATURES.md) | Assignment requirements, bonuses and boundaries |
-| [Testing](docs/TESTING.md) | Local/hosted checks and CI |
+Drafts autosave with revision checks. Publishing creates an immutable version, keeping existing responses tied to the questions and choices originally answered. Submission retry keys prevent duplicate responses after a lost acknowledgement.
 
-## Assumptions and limits
+```text
+frontend/           Application routes, feature modules, UI components and browser tests
+backend/            API, services, validation, models, migrations and backend tests
+docs/               Technical documentation and application screenshots
+.github/workflows/  Continuous integration
+```
 
-One shared creator workspace; no login or collaboration. Branching is forward-only equality on choice/dropdown/yes-no. Uploads accept PDF/PNG/JPEG up to 2 MB each, with at most three upload questions per form. Partial recovery is for acknowledged valid answers in the same tab. Views and completion duration are not tracked; completion rate uses real tracked sessions. Integrations, payments, embeds, AI and additional original question types are labelled placeholders. Exact pixel/motion parity and real-device/cross-browser certification are not claimed.
+[Architecture, responsibilities and code flow](docs/ARCHITECTURE.md)
+
+## Database design
+
+The relational schema contains eight tables:
+
+- **Form definitions:** `forms`, `form_versions`, `questions` and `question_options`.
+- **Collected data:** `submissions`, `answers`, `attachments` and `response_sessions`.
+
+Foreign keys, unique constraints and typed-answer checks protect version ownership and response integrity. Attachment bytes are stored in SQLite alongside their answers. The deployed database lives outside the application checkout.
+
+[Entity-relationship diagram, fields and constraints](docs/DATABASE.md)
+
+## API overview
+
+All application endpoints use the `/api/v1` prefix.
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET / POST` | `/forms` | List or create forms |
+| `GET / PUT` | `/forms/{id}/draft` | Read or save a draft |
+| `POST` | `/forms/{id}/publish` | Publish a saved revision |
+| `POST` | `/public/forms/{slug}/responses` | Submit a response |
+| `GET` | `/forms/{id}/responses` | Read collected responses |
+| `GET` | `/forms/{id}/summary` | Read question summaries |
+
+[Complete API contracts and payloads](docs/API.md) · [Live interactive documentation](https://vansham-typeform-api.indiasouthcentral.cloudapp.azure.com/docs)
+
+## Testing
+
+The verification recorded on **13 December 2026** includes:
+
+- **57 backend tests** for validation, database constraints, publishing, history, retries and bonus features.
+- **24 browser journeys**, passing both locally and on the deployed Vercel/Azure application.
+- TypeScript, ESLint, Prettier, Ruff and production-build checks.
+- GitHub Actions verification on pushes and pull requests.
+
+[Testing commands and verification report](docs/TESTING.md) · [GitHub Actions](https://github.com/vanshambansal/Typeform-clone/actions/workflows/verify.yml)
+
+## Assumptions and limitations
+
+- The creator uses one shared workspace without authentication or collaboration.
+- Branching supports forward-only equality rules on Multiple Choice, Dropdown and Yes/No.
+- Uploads accept PDF, PNG and JPEG files up to 2 MB each, with at most three upload questions per form.
+- Partial recovery restores acknowledged valid answers in the same browser tab. Completion rate uses tracked sessions; page views and completion duration are not measured.
+- Integrations, payments, embeds, AI and additional original question types are labelled placeholders.
+- Visual references informed the UI; exact pixel/motion parity and real-device/cross-browser certification are not claimed.
+
+Deployment configuration, safe updates, backups and rollback are documented in the [deployment guide](docs/DEPLOYMENT.md).
 
 ## Attribution
 
-Inter uses the [SIL Open Font License](frontend/public/fonts/OFL.txt), from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/inter). [shadcn/ui](https://github.com/shadcn-ui/ui) and [Radix](https://github.com/radix-ui/primitives) use MIT; [Lucide](https://github.com/lucide-icons/lucide) uses ISC. Bundled [Swagger UI assets](backend/app/static/docs/README.md) include Apache-2.0 and third-party notices. Brand artwork references the [official Typeform homepage](https://www.typeform.com/) for this educational assignment; Typeform owns its brand and no open-source license for that artwork is asserted. This project is not affiliated with Typeform.
+This educational project is not affiliated with Typeform. Typeform retains ownership of its brand assets. Third-party fonts, components, icons and Swagger UI assets are documented in [Attribution and licences](docs/ATTRIBUTION.md).
