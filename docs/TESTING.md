@@ -28,19 +28,24 @@ Browser tests use installed Chrome locally, Chromium in CI. They start servers w
 
 ## Hosted verification
 
-Final audit on **2026-12-13**, application commit `501f412`:
+Hosted verification on **2026-12-13**: initial primary audit at `501f412`, refreshed primary and backup checks for application revision `e00cf13`.
 
 | Check | Result |
 | --- | --- |
 | Full Vercel/Azure browser suite | 24/24 passed, including all six implemented bonuses |
+| Full Vercel/Railway backup suite | 24/24 passed on 2026-12-13 at application revision `e00cf13` |
 | Additional layout/network review | Workspace, builder, picker, preview, sharing, summary and respondent; no runtime exceptions, failed requests, HTTP 5xx or horizontal page overflow in checked states |
 | Responsive review | Summary at 320, 390, 768 and 1382px; dark creator and mobile respondent inspected |
 | Swagger | Rendered with third-party requests blocked; assets and OpenAPI served by the backend |
 | API readiness/CORS | HTTPS health 200; allowed Vercel origin confirmed |
 | Storage/update | Integrity check passed; pre-existing 3 forms, 14 responses and related-row counts retained across update/restart |
-| Remote CI | [Run 49019390902](https://github.com/vanshambansal/Typeform-clone/actions/runs/49019390902) passed |
+| Remote CI | [Run 49029029590](https://github.com/vanshambansal/Typeform-clone/actions/runs/49029029590) passed for `e00cf13` |
 
 VM service/recovery settings and Caddy configuration were inspected. The owner separately verified VM reboot persistence; this audit restarted the API, without rebooting the VM. Test fixtures and the screenshot fixture were removed. Existing sample forms were not edited.
+
+Backup audit: Railway health/OpenAPI/Swagger and exact backup-origin CORS pass; all 24 browser journeys pass, including every implemented bonus. The owner reports `/data` mounted with SQLite at `/data/typeform.db`. A synthetic form, publication, response/answer, attachment hash and completed session survived an owner-triggered restart. Cleanup restored the original 3-form/16-response totals and retained the original form IDs. A separate Railway redeploy persistence test has not been performed.
+
+An additional Railway layout/network audit reviewed workspace, builder, picker, preview, sharing, summaries and the respondent at desktop/mobile sizes (320, 390, 768 and 1382px where applicable). No runtime exceptions, failed requests, HTTP 5xx or horizontal page overflow were observed in those states. Its own synthetic form was removed.
 
 To run the same suite against the deployed services from PowerShell:
 

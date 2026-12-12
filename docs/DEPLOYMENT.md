@@ -5,8 +5,19 @@
 | Frontend | [Vercel application](https://typeform-clone-wine.vercel.app/) |
 | API | [Azure HTTPS backend](https://vansham-typeform-api.indiasouthcentral.cloudapp.azure.com/api/v1/health) |
 | API documentation | [Self-hosted Swagger UI](https://vansham-typeform-api.indiasouthcentral.cloudapp.azure.com/docs) |
+| Backup frontend | [Vercel backup application](https://typeform-clone-xm1k.vercel.app/) |
+| Backup API | [Railway backend](https://typeform-clone-production-2e6661a1.up.railway.app/api/v1/health) |
+| Backup API documentation | [Railway Swagger UI](https://typeform-clone-production-2e6661a1.up.railway.app/docs) |
 
 The frontend calls the API directly. On the VM, Caddy terminates HTTPS and proxies to `127.0.0.1:8000`. `typeform.service` runs Uvicorn as `azureuser`; systemd enables startup at boot and restarts failures after five seconds. SQLite and attachment bytes are outside the Git checkout. Keep one backend instance for this assignment.
+
+## Railway backup
+
+The backup Vercel frontend calls `https://typeform-clone-production-2e6661a1.up.railway.app/api/v1`. That API permits the backup frontend origin through CORS. HTTPS readiness, OpenAPI, self-hosted Swagger and all 24 browser journeys were verified on 2026-12-13.
+
+The owner reports an attached volume mounted at `/data` and `DATABASE_PATH=/data/typeform.db`, which places SQLite inside the volume. After an owner-triggered restart, a controlled check confirmed the synthetic form, publication, response/answer, attachment SHA-256 and completed session survived. The fixture was removed afterwards; the original 3 forms and 16 responses remained. A separate Railway redeploy persistence test has not been performed. Do not infer persistence from health alone. Apply migrations after the volume is mounted; do not recreate or seed the database on ordinary updates.
+
+Primary and backup have separate SQLite files. Responses/public links are specific to each environment and are not automatically synchronised. Keep the two deployments at the same application revision. Both Vercel projects reported successful deployments for application commit `e00cf13` in this repository.
 
 ## Configuration
 

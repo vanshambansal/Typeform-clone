@@ -4,7 +4,7 @@ Native SQLite contains eight tables. Alembic migrations in `backend/migrations/`
 
 ```mermaid
 erDiagram
-    forms ||--|{ form_versions : contains
+    forms ||--o{ form_versions : contains
     form_versions ||--o{ questions : defines
     questions ||--o{ question_options : offers
     form_versions ||--o{ submissions : receives
@@ -28,6 +28,8 @@ erDiagram
 | `response_sessions` | Opaque ID, pinned version, valid partial answers, timestamps, optional unique completed submission |
 
 ## Integrity rules
+
+The diagram shows database cardinalities. The create-form service inserts a draft with each new form, but SQL does not require every form to have a version row; hence the zero-to-many relationship. A response session references a version, and an answer has at most one attachment through its composite primary key.
 
 - Partial unique indexes enforce one draft and at most one active publication per form; one publication exists per saved revision. Published version numbers are unique within a form.
 - Unique nonnegative positions preserve question/choice order. Supported question types and lifecycle states have database checks.
