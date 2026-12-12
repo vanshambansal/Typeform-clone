@@ -19,3 +19,7 @@ playwright-report/
 .playwright-mcp/
 coverage/
 *.log
+
+# Local engineering context (preserved locally, excluded from distribution)
+/internal-docs/
+/AGENTS.md
