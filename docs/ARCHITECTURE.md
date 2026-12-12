@@ -45,6 +45,12 @@ Composite foreign keys pair answer version with submission/question and selected
 
 Bonus extension: `form_versions.config_json` stores validated theme/ending settings; `questions.rules_json` stores equality rules targeting a later question or the ending. Publication validates rules; copying remaps question/option references. Server answer validation computes the same forward-only path as the respondent. CSV exports one published version and uses its historical labels, all matching responses and formula-safe cells. No additional runtime dependencies.
 
+`response_sessions` stores an opaque browser-session ID, pinned version, validated partial answer JSON, timestamps and optional completed-submission reference. A tracked start means an answer-save or final submission, not a page view. Completion rate uses only these tracked sessions; legacy seeded responses are not invented as starts. The client serialises partial saves and restores acknowledged valid answers on refresh in the same tab. Invalid/incomplete answers do not become completed rows. Completion clears the partial payload; late progress saves cannot reopen it.
+
+`answers.file_value` stores upload metadata, counted by the exactly-one-value constraint. `attachments` holds bytes with a composite cascading FK to its answer. At most three upload questions per form, each accepting a single PDF/PNG/JPEG up to 2 MB with filename, extension, declared-type and signature checks. Files commit with the full response, download as attachments with no-sniff headers, and cascade on form deletion. Temporary partial-session payloads can contain encoded file data; completion clears it. SQLite remains the only persistent store.
+
+Migration 0003 rebuilds the question/answer constraints without dropping data. Only the migration connection disables FK enforcement for the rebuild; it checks all foreign keys before returning to normal enforcement. A local pre-migration backup was created; fresh-upgrade/downgrade checks pass.
+
 ## State, autosave and previews
 
 TanStack Query owns server requests/cache. Builder reducer owns editable contents; local state owns menus/selection. Autosave hook owns one in-flight request and acknowledged revision. Respondent flow owns answers/navigation/errors/submission phase. Preview state is disposable.

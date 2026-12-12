@@ -21,7 +21,7 @@ Lucide icons/custom SVG are the working icon direction; fonts must follow verifi
 
 ## Approved implementation plan
 
-- DEC-11: Shared demo creator/workspace without real authentication/isolation. All mandatory features plus search, question duplication and desktop/mobile preview; bonuses deferred.
+- DEC-11: Shared demo creator/workspace without real authentication/isolation. All mandatory features plus search, question duplication and desktop/mobile preview. The initial bonus deferral was superseded by the user's explicit request to implement every bounded bonus.
 - DEC-12: Six relational tables with mutable drafts, immutable publications and version-specific responses, with database-enforced relationship coherence instead of published JSON documents.
 - DEC-13: Full-draft autosave preserves IDs, checks revisions and retains dirty local state. Publication is explicit, transactional and repeatable per saved revision.
 - DEC-14: Respondents pin their opened version. Request keys protect retries. Unpublish preserves history; confirmed form deletion removes data deliberately.
@@ -38,5 +38,8 @@ Hosting stays provisional by explicit user choice. Further authenticated compari
 - DEC-18: Bundle openly licensed Inter locally for form content; creator UI uses the measured system-font stack. No proprietary font copying or build-time font download.
 - DEC-19: Keep the compatible legacy dnd-kit core/sortable/utilities family together. Do not mix its APIs with the newer dnd-kit package family.
 - DEC-20: Browser link save guards run in capture phase before route navigation; unresolved saves stop the action and keep local edits available. Browser back/unload protection remains best effort.
+- DEC-21: Keep partial sessions separate from immutable completed submissions. Count tracked starts on answer-save/final-submit; exclude preview and unknown historical starts from completion rate. Use tab-scoped session storage for resume identity, with serial partial saves.
+- DEC-22: Store tightly capped PDF/PNG/JPEG attachments in SQLite. This avoids a second persistence service and makes response/file writes atomic. The 2 MB/file and three upload questions/form limits suit the demo; this is not a general-purpose media platform.
+- DEC-23: Keep appearance/ending settings on versions and allow only forward equality-based branching. These limits preserve understandable validation and prevent cycles.
 
 When a material choice changes, mark the old entry superseded and record the replacement and reason. Do not rewrite history as though an earlier choice was never made.

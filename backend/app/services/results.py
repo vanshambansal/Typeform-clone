@@ -128,7 +128,7 @@ def summary(session: Session, form_id: str, version_id: str) -> dict:
     output = []
     for question in definition["questions"]:
         answers = values[question["id"]]
-        counts = Counter(answers)
+        counts = Counter(value for value in answers if not isinstance(value, dict))
         choices = []
         if question["type"] in {"multiple_choice", "dropdown"}:
             choices = [(option["id"], option["label"]) for option in question["options"]]

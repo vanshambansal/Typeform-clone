@@ -19,8 +19,20 @@ if context.is_offline_mode():
         context.run_migrations()
 else:
     with engine.connect() as connection:
-        context.configure(
-            connection=connection, target_metadata=Base.metadata, render_as_batch=True
-        )
-        with context.begin_transaction():
-            context.run_migrations()
+        # SQLite batch migrations rebuild referenced tables. Disable enforcement
+        # only on this migration connection, then check every relationship before
+        # committing and restore enforcement. App connections always keep it on.
+        driver = connection.connection.driver_connection
+        driver.execute("PRAGMA foreign_keys=OFF")
+        try:
+            context.configure(
+                connection=connection, target_metadata=Base.metadata, render_as_batch=True
+            )
+            with context.begin_transaction():
+                context.run_migrations()
+            if connection.exec_driver_sql("PRAGMA foreign_key_check").fetchall():
+                raise RuntimeError("Migration would leave broken database relationships.")
+            connection.commit()
+        finally:
+            connection.rollback()
+            driver.execute("PRAGMA foreign_keys=ON")

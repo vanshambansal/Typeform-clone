@@ -14,7 +14,15 @@ from pydantic import (
 from app.schemas.customization import BranchRule, FormConfig
 
 QuestionType = Literal[
-    "short_text", "long_text", "multiple_choice", "dropdown", "email", "number", "yes_no", "rating"
+    "short_text",
+    "long_text",
+    "multiple_choice",
+    "dropdown",
+    "email",
+    "number",
+    "yes_no",
+    "rating",
+    "file_upload",
 ]
 CHOICE_TYPES = {"multiple_choice", "dropdown"}
 
@@ -111,5 +119,18 @@ class SubmitResponse(InputModel):
     version_id: str
     request_key: str
     answers: list[AnswerInput] = Field(max_length=100)
+    session_id: str | None = None
 
     _valid_ids = field_validator("version_id", "request_key")(canonical_id)
+
+    @field_validator("session_id")
+    @classmethod
+    def valid_session(cls, value):
+        return canonical_id(value) if value is not None else None
+
+
+class SavePartial(InputModel):
+    version_id: str
+    session_id: str
+    answers: list[AnswerInput] = Field(max_length=100)
+    _valid_ids = field_validator("version_id", "session_id")(canonical_id)

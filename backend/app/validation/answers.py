@@ -5,11 +5,16 @@ from email_validator import EmailNotValidError, validate_email
 from app.errors import AppError
 from app.schemas.forms import CHOICE_TYPES, DraftInput
 from app.validation.branching import question_path, validate_rules
+from app.validation.uploads import validate_file
 
 
 def validate_publication(definition: DraftInput) -> None:
     validate_rules(definition.model_dump()["questions"])
     errors = []
+    if sum(question.type == "file_upload" for question in definition.questions) > 3:
+        errors.append(
+            {"field": "questions", "message": "Use at most three file questions per form."}
+        )
     if not definition.title.strip():
         errors.append({"field": "title", "message": "Give your form a name."})
     if not definition.questions:
@@ -36,7 +41,7 @@ def validate_publication(definition: DraftInput) -> None:
         )
 
 
-def normalise_answers(definition: dict, supplied: list) -> dict:
+def normalise_answers(definition: dict, supplied: list, partial: bool = False) -> dict:
     questions = {question["id"]: question for question in definition["questions"]}
     values = {}
     errors = []
@@ -68,11 +73,16 @@ def normalise_answers(definition: dict, supplied: list) -> dict:
         missing = value is None or (isinstance(value, str) and not value.strip())
         message = None
         if missing:
-            if question["required"]:
+            if question["required"] and not partial:
                 message = "Please answer this question."
         else:
             kind = question["type"]
-            if kind in {"short_text", "long_text", "email"}:
+            if kind == "file_upload":
+                try:
+                    value = validate_file(value)
+                except ValueError as exc:
+                    message = str(exc)
+            elif kind in {"short_text", "long_text", "email"}:
                 limit = 10000 if kind == "long_text" else 1000
                 if not isinstance(value, str) or len(value) > limit:
                     message = f"Enter text up to {limit} characters."
@@ -103,7 +113,7 @@ def normalise_answers(definition: dict, supplied: list) -> dict:
                 message = "Choose an available option."
             if message is None:
                 normalised[question_id] = value
-        if message:
+        if message and not partial:
             errors.append({"question_id": question_id, "field": "value", "message": message})
     if errors:
         raise AppError("INVALID_ANSWERS", "Please check your answers.", field_errors=errors)

@@ -1,15 +1,21 @@
+import base64
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import write_transaction
 from app.errors import AppError
-from app.models import Answer, Form, FormVersion, Submission
+from app.models import Answer, Attachment, Form, FormVersion, ResponseSession, Submission
+from app.models.definition import utc_now
 from app.schemas.forms import SubmitResponse
 from app.services.definitions import iso_timestamp, read_definition
 from app.validation.answers import normalise_answers
+from app.validation.uploads import file_metadata
 
 
 def read_answer(answer: Answer):
+    if answer.file_value is not None:
+        return answer.file_value
     if answer.text_value is not None:
         return answer.text_value
     if answer.number_value is not None:
@@ -38,6 +44,7 @@ def insert_submission(
         "yes_no": "boolean_value",
         "multiple_choice": "selected_option_id",
         "dropdown": "selected_option_id",
+        "file_upload": "file_value",
     }
     question_types = {question["id"]: question["type"] for question in definition["questions"]}
     for question_id, value in normalised.items():
@@ -46,9 +53,23 @@ def insert_submission(
                 submission_id=submission.id,
                 question_id=question_id,
                 form_version_id=version.id,
-                **{columns[question_types[question_id]]: value},
+                **{
+                    columns[question_types[question_id]]: file_metadata(value)
+                    if question_types[question_id] == "file_upload"
+                    else value
+                },
             )
         )
+    session.flush()
+    for question_id, value in normalised.items():
+        if question_types[question_id] == "file_upload":
+            session.add(
+                Attachment(
+                    submission_id=submission.id,
+                    question_id=question_id,
+                    content=base64.b64decode(value["data"]),
+                )
+            )
     session.flush()
     return submission
 
@@ -79,7 +100,11 @@ def store_response(session: Session, slug: str, payload: SubmitResponse) -> tupl
                     select(Answer).where(Answer.submission_id == existing.id)
                 )
             }
-            if stored != normalised:
+            canonical = {
+                key: file_metadata(value) if isinstance(value, dict) else value
+                for key, value in normalised.items()
+            }
+            if stored != canonical:
                 raise AppError(
                     "IDEMPOTENCY_CONFLICT",
                     "This submission key was already used with different answers.",
@@ -100,5 +125,19 @@ def store_response(session: Session, slug: str, payload: SubmitResponse) -> tupl
         submission = insert_submission(
             session, version, payload.request_key, normalised, definition
         )
+        if payload.session_id:
+            progress = session.get(ResponseSession, payload.session_id)
+            if progress and (
+                progress.form_version_id != version.id or progress.completed_submission_id
+            ):
+                raise AppError(
+                    "SESSION_CONFLICT", "This response session has already been used.", 409
+                )
+            if progress is None:
+                progress = ResponseSession(id=payload.session_id, form_version_id=version.id)
+                session.add(progress)
+            progress.completed_submission_id = submission.id
+            progress.answers_json = []
+            progress.updated_at = utc_now()
         result = receipt(submission)
     return result, True

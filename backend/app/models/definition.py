@@ -77,7 +77,7 @@ class Question(Base):
         UniqueConstraint("id", "form_version_id", name="question_version_pair"),
         CheckConstraint("position >= 0 AND typeof(position) = 'integer'", name="question_position"),
         CheckConstraint(
-            "type IN ('short_text','long_text','multiple_choice','dropdown','email','number','yes_no','rating')",
+            "type IN ('short_text','long_text','multiple_choice','dropdown','email','number','yes_no','rating','file_upload')",
             name="question_type",
         ),
         CheckConstraint("required IN (0, 1)", name="required_boolean"),

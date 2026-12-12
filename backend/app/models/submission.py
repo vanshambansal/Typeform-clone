@@ -1,12 +1,14 @@
 from datetime import datetime
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     DateTime,
     Float,
     ForeignKey,
     ForeignKeyConstraint,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -51,7 +53,7 @@ class Answer(Base):
             ondelete="RESTRICT",
         ),
         CheckConstraint(
-            "(text_value IS NOT NULL) + (number_value IS NOT NULL) + (boolean_value IS NOT NULL) + (selected_option_id IS NOT NULL) = 1",
+            "(text_value IS NOT NULL) + (number_value IS NOT NULL) + (boolean_value IS NOT NULL) + (selected_option_id IS NOT NULL) + (file_value IS NOT NULL) = 1",
             name="one_answer_value",
         ),
         CheckConstraint("boolean_value IS NULL OR boolean_value IN (0,1)", name="answer_boolean"),
@@ -68,3 +70,32 @@ class Answer(Base):
     number_value: Mapped[float | None] = mapped_column(Float)
     boolean_value: Mapped[int | None] = mapped_column(Integer)
     selected_option_id: Mapped[str | None] = mapped_column(String(36), index=True)
+    file_value: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+
+
+class Attachment(Base):
+    __tablename__ = "attachments"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["submission_id", "question_id"],
+            ["answers.submission_id", "answers.question_id"],
+            ondelete="CASCADE",
+        ),
+    )
+    submission_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    question_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    content: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+class ResponseSession(Base):
+    __tablename__ = "response_sessions"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    form_version_id: Mapped[str] = mapped_column(
+        ForeignKey("form_versions.id", ondelete="CASCADE"), index=True
+    )
+    answers_json: Mapped[list] = mapped_column(JSON, default=list)
+    started_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    completed_submission_id: Mapped[str | None] = mapped_column(
+        ForeignKey("submissions.id", ondelete="CASCADE"), unique=True
+    )
