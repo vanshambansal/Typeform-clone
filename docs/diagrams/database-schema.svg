@@ -1,0 +1,611 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3370" height="3483" viewBox="0 0 3370 3483" role="img" aria-labelledby="title description">
+<title id="title">Typeform Clone — complete SQLite schema</title>
+<desc id="description">All 8 application tables, columns, SQL types, nullability, primary and foreign keys, unique and check constraints, SQL defaults, explicit indexes, cardinalities and ON DELETE policies. Generated from a temporary database built with Alembic migrations; no live database is read.</desc>
+<defs><filter id="shadow" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#0f172a" flood-opacity=".05"/></filter></defs>
+<rect x="0" y="0" width="3370" height="3483" rx="0" fill="#f8fafc" stroke="none" />
+<rect x="0" y="0" width="3370" height="10" rx="0" fill="#2563eb" stroke="none" />
+<text x="80" y="82" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#2563eb" font-weight="700" text-anchor="start">TYPEFORM CLONE</text>
+<text x="80" y="144" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="51" fill="#0f172a" font-weight="700" text-anchor="start">Database schema</text>
+<text x="80" y="188" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="23" fill="#475569" font-weight="400" text-anchor="start">8 tables  /  48 columns  /  10 foreign keys  /  11 CHECK constraints  /  13 explicit indexes</text>
+<text x="3290" y="82" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#64748b" font-weight="600" text-anchor="end">NATIVE SQLITE · ALEMBIC HEAD</text>
+<text x="3290" y="116" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#64748b" font-weight="400" text-anchor="end">PK → FK relationships · cardinalities shown at each endpoint</text>
+<text x="3290" y="148" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#64748b" font-weight="400" text-anchor="end">Definitions / versions     Responses / files / sessions</text>
+<path d="M800,411 L910,443" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="800" cy="411" r="5" fill="white" stroke="#2563eb" stroke-width="2"/>
+<text x="812" y="431" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">1</text>
+<circle cx="910" cy="443" r="5" fill="white" stroke="#2563eb" stroke-width="2"/>
+<text x="898" y="431" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="end">0..*</text>
+<rect x="830.0" y="412" width="50" height="29" rx="9" fill="#ffffff" stroke="#2563eb" />
+<text x="855.0" y="432" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="middle">R1</text>
+<path d="M1110,1461 L1110,1616" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1110" cy="1461" r="5" fill="white" stroke="#2563eb" stroke-width="2"/>
+<text x="1122" y="1481" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">1</text>
+<circle cx="1110" cy="1616" r="5" fill="white" stroke="#2563eb" stroke-width="2"/>
+<text x="1122" y="1604" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">0..*</text>
+<rect x="1085" y="1526" width="50" height="29" rx="9" fill="#ffffff" stroke="#2563eb" />
+<text x="1110" y="1546" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="middle">R2</text>
+<path d="M910,1767 L800,1799" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="910" cy="1767" r="5" fill="white" stroke="#7c3aed" stroke-width="2"/>
+<text x="898" y="1787" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="end">1</text>
+<circle cx="800" cy="1799" r="5" fill="white" stroke="#7c3aed" stroke-width="2"/>
+<text x="812" y="1787" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">0..*</text>
+<rect x="830.0" y="1768" width="50" height="29" rx="9" fill="#ffffff" stroke="#7c3aed" />
+<text x="855.0" y="1788" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="middle">R3</text>
+<path d="M1630,411 L1740,443" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1630" cy="411" r="5" fill="white" stroke="#2563eb" stroke-width="2"/>
+<text x="1642" y="431" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">1</text>
+<circle cx="1740" cy="443" r="5" fill="white" stroke="#2563eb" stroke-width="2"/>
+<text x="1728" y="431" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="end">0..*</text>
+<rect x="1660.0" y="412" width="50" height="29" rx="9" fill="#ffffff" stroke="#2563eb" />
+<text x="1685.0" y="432" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="middle">R4</text>
+<path d="M1960,832 L1960,1616" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1960" cy="832" r="5" fill="white" stroke="#0f766e" stroke-width="2"/>
+<text x="1972" y="852" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">1</text>
+<circle cx="1960" cy="1616" r="5" fill="white" stroke="#0f766e" stroke-width="2"/>
+<text x="1972" y="1604" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">0..*</text>
+<rect x="1935" y="1526" width="50" height="29" rx="9" fill="#ffffff" stroke="#0f766e" />
+<text x="1960" y="1546" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="middle">R5</text>
+<path d="M1630,1767 L1740,1799" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1630" cy="1767" r="5" fill="white" stroke="#7c3aed" stroke-width="2"/>
+<text x="1642" y="1787" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">1</text>
+<circle cx="1740" cy="1799" r="5" fill="white" stroke="#7c3aed" stroke-width="2"/>
+<text x="1728" y="1787" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="end">0..*</text>
+<rect x="1660.0" y="1768" width="50" height="29" rx="9" fill="#ffffff" stroke="#7c3aed" />
+<text x="1685.0" y="1788" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="middle">R6</text>
+<path d="M320,2211 L320,2638 L2040,2638 L2040,2523" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="320" cy="2211" r="5" fill="white" stroke="#7c3aed" stroke-width="2"/>
+<text x="332" y="2231" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">0..1</text>
+<circle cx="2040" cy="2523" r="5" fill="white" stroke="#7c3aed" stroke-width="2"/>
+<text x="2052" y="2543" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">0..*</text>
+<rect x="1235" y="2623" width="50" height="29" rx="9" fill="#ffffff" stroke="#7c3aed" />
+<text x="1260" y="2643" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="middle">R7</text>
+<path d="M2460,1767 L2570,1767" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="2460" cy="1767" r="5" fill="white" stroke="#0f766e" stroke-width="2"/>
+<text x="2472" y="1755" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">1</text>
+<circle cx="2570" cy="1767" r="5" fill="white" stroke="#0f766e" stroke-width="2"/>
+<text x="2558" y="1755" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="end">0..1</text>
+<rect x="2490.0" y="1752" width="50" height="29" rx="9" fill="#ffffff" stroke="#0f766e" />
+<text x="2515.0" y="1772" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="middle">R8</text>
+<path d="M1230,260 L1230,212 L2890,212 L2890,260" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1230" cy="260" r="5" fill="white" stroke="#2563eb" stroke-width="2"/>
+<text x="1242" y="248" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">1</text>
+<circle cx="2890" cy="260" r="5" fill="white" stroke="#2563eb" stroke-width="2"/>
+<text x="2902" y="248" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">0..*</text>
+<rect x="2065" y="197" width="50" height="29" rx="9" fill="#ffffff" stroke="#2563eb" />
+<text x="2090" y="217" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="middle">R9</text>
+<path d="M2460,411 L2570,571" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="2460" cy="411" r="5" fill="white" stroke="#0f766e" stroke-width="2"/>
+<text x="2472" y="431" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">0..1</text>
+<circle cx="2570" cy="571" r="5" fill="white" stroke="#0f766e" stroke-width="2"/>
+<text x="2558" y="559" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="end">0..1</text>
+<rect x="2490.0" y="476" width="50" height="29" rx="9" fill="#ffffff" stroke="#0f766e" />
+<text x="2515.0" y="496" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="middle">R10</text>
+<g id="table-forms">
+<rect x="80" y="260" width="720" height="480" rx="14" fill="#ffffff" stroke="#dbe3ef" filter="url(#shadow)"/>
+<rect x="80" y="260" width="720" height="6" rx="3" fill="#2563eb" stroke="none" />
+<text x="104" y="305" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" fill="#0f172a" font-weight="700" text-anchor="start">forms</text>
+<text x="104" y="336" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#64748b" font-weight="400" text-anchor="start">Stable identity and public link</text>
+<path d="M80,356 H800" stroke="#e2e8f0" stroke-width="1"/>
+<text x="104" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">KEY</text>
+<text x="222" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">COLUMN</text>
+<text x="580" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">DECLARED TYPE</text>
+<text x="778" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="end">NULL</text>
+<rect x="92" y="389" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<rect x="104" y="393" width="30" height="23" rx="5" fill="#fff1cf" stroke="none" />
+<text x="119" y="410" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#92400e" font-weight="700" text-anchor="middle">PK</text>
+<text x="222" y="411" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">id</text>
+<text x="580" y="411" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="778" y="411" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="104" y="425" width="30" height="23" rx="5" fill="#ede9fe" stroke="none" />
+<text x="119" y="442" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#6d28d9" font-weight="700" text-anchor="middle">UQ</text>
+<text x="222" y="443" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">public_slug</text>
+<text x="580" y="443" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="778" y="443" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="92" y="453" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="222" y="475" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">created_at</text>
+<text x="580" y="475" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">DATETIME</text>
+<text x="778" y="475" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<text x="222" y="507" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">updated_at</text>
+<text x="580" y="507" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">DATETIME</text>
+<text x="778" y="507" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<path d="M104,543 H776" stroke="#e2e8f0" stroke-width="1"/>
+<text x="104" y="571" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#2563eb" font-weight="700" text-anchor="start">CONSTRAINTS &amp; EXPLICIT INDEXES</text>
+<text x="104" y="597" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">PK</text>
+<text x="104" y="620" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">id</text>
+<text x="104" y="643" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">UNIQUE</text>
+<text x="104" y="666" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">(public_slug)</text>
+<text x="104" y="689" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">INDEX</text>
+<text x="104" y="712" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">ix_forms_updated_at (updated_at)</text>
+</g>
+<g id="table-form_versions">
+<rect x="910" y="260" width="720" height="1201" rx="14" fill="#ffffff" stroke="#dbe3ef" filter="url(#shadow)"/>
+<rect x="910" y="260" width="720" height="6" rx="3" fill="#2563eb" stroke="none" />
+<text x="934" y="305" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" fill="#0f172a" font-weight="700" text-anchor="start">form_versions</text>
+<text x="934" y="336" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#64748b" font-weight="400" text-anchor="start">Editable draft / immutable published content</text>
+<path d="M910,356 H1630" stroke="#e2e8f0" stroke-width="1"/>
+<text x="934" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">KEY</text>
+<text x="1052" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">COLUMN</text>
+<text x="1410" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">DECLARED TYPE</text>
+<text x="1608" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="end">NULL</text>
+<rect x="922" y="389" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<rect x="934" y="393" width="30" height="23" rx="5" fill="#fff1cf" stroke="none" />
+<text x="949" y="410" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#92400e" font-weight="700" text-anchor="middle">PK</text>
+<text x="1052" y="411" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">id</text>
+<text x="1410" y="411" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="1608" y="411" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="934" y="425" width="30" height="23" rx="5" fill="#e8f0fe" stroke="none" />
+<text x="949" y="442" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d4ed8" font-weight="700" text-anchor="middle">FK</text>
+<text x="1052" y="443" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">form_id</text>
+<text x="1410" y="443" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="1608" y="443" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="922" y="453" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="1052" y="475" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">kind</text>
+<text x="1410" y="475" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(12)</text>
+<text x="1608" y="475" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<text x="1052" y="507" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">version_number</text>
+<text x="1410" y="507" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">INTEGER</text>
+<text x="1608" y="507" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b" font-weight="400" text-anchor="end">yes</text>
+<rect x="922" y="517" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="1052" y="539" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">content_revision</text>
+<text x="1410" y="539" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">INTEGER</text>
+<text x="1608" y="539" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<text x="1052" y="571" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">title</text>
+<text x="1410" y="571" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(200)</text>
+<text x="1608" y="571" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="922" y="581" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="1052" y="603" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">is_active</text>
+<text x="1410" y="603" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">BOOLEAN</text>
+<text x="1608" y="603" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<text x="1052" y="635" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">created_at</text>
+<text x="1410" y="635" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">DATETIME</text>
+<text x="1608" y="635" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="922" y="645" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="1052" y="667" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">published_at</text>
+<text x="1410" y="667" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">DATETIME</text>
+<text x="1608" y="667" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b" font-weight="400" text-anchor="end">yes</text>
+<text x="1052" y="699" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">config_json</text>
+<text x="1410" y="699" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">JSON</text>
+<text x="1608" y="699" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<path d="M934,735 H1606" stroke="#e2e8f0" stroke-width="1"/>
+<text x="934" y="763" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#2563eb" font-weight="700" text-anchor="start">CONSTRAINTS &amp; EXPLICIT INDEXES</text>
+<text x="934" y="789" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">PK</text>
+<text x="934" y="812" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">id</text>
+<text x="934" y="835" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">DEFAULT</text>
+<text x="934" y="858" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">config_json = '{}'</text>
+<text x="934" y="881" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">UNIQUE</text>
+<text x="934" y="904" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">unique_version_number: (form_id, version_number)</text>
+<text x="934" y="927" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">CHECK</text>
+<text x="934" y="950" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">active_boolean</text>
+<text x="934" y="973" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">is_active IN (0, 1)</text>
+<text x="934" y="996" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">CHECK</text>
+<text x="934" y="1019" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">positive_revision</text>
+<text x="934" y="1042" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">content_revision &gt;= 1</text>
+<text x="934" y="1065" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">CHECK</text>
+<text x="934" y="1088" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">version_kind</text>
+<text x="934" y="1111" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">kind IN ('draft', 'published')</text>
+<text x="934" y="1134" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">CHECK</text>
+<text x="934" y="1157" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">version_lifecycle</text>
+<text x="934" y="1180" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">(kind = 'draft' AND version_number IS NULL AND is_active = 0 AND</text>
+<text x="934" y="1203" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">published_at IS NULL) OR (kind = 'published' AND version_number &gt; 0</text>
+<text x="934" y="1226" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">AND version_number IS NOT NULL AND published_at IS NOT NULL)</text>
+<text x="934" y="1249" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">INDEX</text>
+<text x="934" y="1272" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">ix_form_versions_form_id (form_id)</text>
+<text x="934" y="1295" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">UNIQUE INDEX</text>
+<text x="934" y="1318" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">one_active_publication (form_id) WHERE is_active = 1</text>
+<text x="934" y="1341" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">UNIQUE INDEX</text>
+<text x="934" y="1364" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">one_draft_per_form (form_id) WHERE kind = 'draft'</text>
+<text x="934" y="1387" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#2563eb" font-weight="700" text-anchor="start">UNIQUE INDEX</text>
+<text x="934" y="1410" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">one_publication_per_revision (form_id, content_revision) WHERE kind</text>
+<text x="934" y="1433" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">= 'published'</text>
+</g>
+<g id="table-submissions">
+<rect x="1740" y="260" width="720" height="572" rx="14" fill="#ffffff" stroke="#dbe3ef" filter="url(#shadow)"/>
+<rect x="1740" y="260" width="720" height="6" rx="3" fill="#0f766e" stroke="none" />
+<text x="1764" y="305" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" fill="#0f172a" font-weight="700" text-anchor="start">submissions</text>
+<text x="1764" y="336" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#64748b" font-weight="400" text-anchor="start">Completed, retry-safe responses</text>
+<path d="M1740,356 H2460" stroke="#e2e8f0" stroke-width="1"/>
+<text x="1764" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">KEY</text>
+<text x="1882" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">COLUMN</text>
+<text x="2240" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">DECLARED TYPE</text>
+<text x="2438" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="end">NULL</text>
+<rect x="1752" y="389" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<rect x="1764" y="393" width="30" height="23" rx="5" fill="#fff1cf" stroke="none" />
+<text x="1779" y="410" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#92400e" font-weight="700" text-anchor="middle">PK</text>
+<text x="1882" y="411" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">id</text>
+<text x="2240" y="411" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="2438" y="411" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="1764" y="425" width="30" height="23" rx="5" fill="#e8f0fe" stroke="none" />
+<text x="1779" y="442" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d4ed8" font-weight="700" text-anchor="middle">FK</text>
+<text x="1882" y="443" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">form_version_id</text>
+<text x="2240" y="443" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="2438" y="443" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="1752" y="453" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="1882" y="475" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">request_key</text>
+<text x="2240" y="475" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="2438" y="475" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<text x="1882" y="507" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">submitted_at</text>
+<text x="2240" y="507" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">DATETIME</text>
+<text x="2438" y="507" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<path d="M1764,543 H2436" stroke="#e2e8f0" stroke-width="1"/>
+<text x="1764" y="571" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#0f766e" font-weight="700" text-anchor="start">CONSTRAINTS &amp; EXPLICIT INDEXES</text>
+<text x="1764" y="597" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">PK</text>
+<text x="1764" y="620" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">id</text>
+<text x="1764" y="643" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">UNIQUE</text>
+<text x="1764" y="666" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">unique_submission_retry: (form_version_id, request_key)</text>
+<text x="1764" y="689" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">UNIQUE</text>
+<text x="1764" y="712" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">submission_version_pair: (id, form_version_id)</text>
+<text x="1764" y="735" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">INDEX</text>
+<text x="1764" y="758" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">ix_submissions_form_version_id (form_version_id)</text>
+<text x="1764" y="781" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">INDEX</text>
+<text x="1764" y="804" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">ix_submissions_submitted_at (submitted_at)</text>
+</g>
+<g id="table-response_sessions">
+<rect x="2570" y="260" width="720" height="544" rx="14" fill="#ffffff" stroke="#dbe3ef" filter="url(#shadow)"/>
+<rect x="2570" y="260" width="720" height="6" rx="3" fill="#b45309" stroke="none" />
+<text x="2594" y="305" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" fill="#0f172a" font-weight="700" text-anchor="start">response_sessions</text>
+<text x="2594" y="336" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#64748b" font-weight="400" text-anchor="start">Partial progress and completion tracking</text>
+<path d="M2570,356 H3290" stroke="#e2e8f0" stroke-width="1"/>
+<text x="2594" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">KEY</text>
+<text x="2712" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">COLUMN</text>
+<text x="3070" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">DECLARED TYPE</text>
+<text x="3268" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="end">NULL</text>
+<rect x="2582" y="389" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<rect x="2594" y="393" width="30" height="23" rx="5" fill="#fff1cf" stroke="none" />
+<text x="2609" y="410" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#92400e" font-weight="700" text-anchor="middle">PK</text>
+<text x="2712" y="411" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">id</text>
+<text x="3070" y="411" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="3268" y="411" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="2594" y="425" width="30" height="23" rx="5" fill="#e8f0fe" stroke="none" />
+<text x="2609" y="442" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d4ed8" font-weight="700" text-anchor="middle">FK</text>
+<text x="2712" y="443" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">form_version_id</text>
+<text x="3070" y="443" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="3268" y="443" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="2582" y="453" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="2712" y="475" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">answers_json</text>
+<text x="3070" y="475" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">JSON</text>
+<text x="3268" y="475" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<text x="2712" y="507" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">started_at</text>
+<text x="3070" y="507" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">DATETIME</text>
+<text x="3268" y="507" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="2582" y="517" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="2712" y="539" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">updated_at</text>
+<text x="3070" y="539" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">DATETIME</text>
+<text x="3268" y="539" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="2594" y="553" width="30" height="23" rx="5" fill="#e8f0fe" stroke="none" />
+<text x="2609" y="570" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d4ed8" font-weight="700" text-anchor="middle">FK</text>
+<rect x="2629" y="553" width="30" height="23" rx="5" fill="#ede9fe" stroke="none" />
+<text x="2644" y="570" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#6d28d9" font-weight="700" text-anchor="middle">UQ</text>
+<text x="2712" y="571" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">completed_submission_id</text>
+<text x="3070" y="571" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="3268" y="571" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b" font-weight="400" text-anchor="end">yes</text>
+<path d="M2594,607 H3266" stroke="#e2e8f0" stroke-width="1"/>
+<text x="2594" y="635" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#b45309" font-weight="700" text-anchor="start">CONSTRAINTS &amp; EXPLICIT INDEXES</text>
+<text x="2594" y="661" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#b45309" font-weight="700" text-anchor="start">PK</text>
+<text x="2594" y="684" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">id</text>
+<text x="2594" y="707" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#b45309" font-weight="700" text-anchor="start">UNIQUE</text>
+<text x="2594" y="730" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">(completed_submission_id)</text>
+<text x="2594" y="753" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#b45309" font-weight="700" text-anchor="start">INDEX</text>
+<text x="2594" y="776" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">ix_response_sessions_form_version_id (form_version_id)</text>
+</g>
+<g id="table-question_options">
+<rect x="80" y="1616" width="720" height="595" rx="14" fill="#ffffff" stroke="#dbe3ef" filter="url(#shadow)"/>
+<rect x="80" y="1616" width="720" height="6" rx="3" fill="#7c3aed" stroke="none" />
+<text x="104" y="1661" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" fill="#0f172a" font-weight="700" text-anchor="start">question_options</text>
+<text x="104" y="1692" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#64748b" font-weight="400" text-anchor="start">Ordered, question-owned choices</text>
+<path d="M80,1712 H800" stroke="#e2e8f0" stroke-width="1"/>
+<text x="104" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">KEY</text>
+<text x="222" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">COLUMN</text>
+<text x="580" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">DECLARED TYPE</text>
+<text x="778" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="end">NULL</text>
+<rect x="92" y="1745" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<rect x="104" y="1749" width="30" height="23" rx="5" fill="#fff1cf" stroke="none" />
+<text x="119" y="1766" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#92400e" font-weight="700" text-anchor="middle">PK</text>
+<text x="222" y="1767" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">id</text>
+<text x="580" y="1767" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="778" y="1767" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="104" y="1781" width="30" height="23" rx="5" fill="#e8f0fe" stroke="none" />
+<text x="119" y="1798" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d4ed8" font-weight="700" text-anchor="middle">FK</text>
+<text x="222" y="1799" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">question_id</text>
+<text x="580" y="1799" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="778" y="1799" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="92" y="1809" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="222" y="1831" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">position</text>
+<text x="580" y="1831" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">INTEGER</text>
+<text x="778" y="1831" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<text x="222" y="1863" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">label</text>
+<text x="580" y="1863" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(500)</text>
+<text x="778" y="1863" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<path d="M104,1899 H776" stroke="#e2e8f0" stroke-width="1"/>
+<text x="104" y="1927" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#7c3aed" font-weight="700" text-anchor="start">CONSTRAINTS &amp; EXPLICIT INDEXES</text>
+<text x="104" y="1953" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">PK</text>
+<text x="104" y="1976" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">id</text>
+<text x="104" y="1999" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">UNIQUE</text>
+<text x="104" y="2022" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">option_question_pair: (id, question_id)</text>
+<text x="104" y="2045" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">UNIQUE</text>
+<text x="104" y="2068" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">unique_option_position: (question_id, position)</text>
+<text x="104" y="2091" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">CHECK</text>
+<text x="104" y="2114" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">option_position</text>
+<text x="104" y="2137" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">position &gt;= 0 AND typeof(position) = 'integer'</text>
+<text x="104" y="2160" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">INDEX</text>
+<text x="104" y="2183" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">ix_question_options_question_id (question_id)</text>
+</g>
+<g id="table-questions">
+<rect x="910" y="1616" width="720" height="962" rx="14" fill="#ffffff" stroke="#dbe3ef" filter="url(#shadow)"/>
+<rect x="910" y="1616" width="720" height="6" rx="3" fill="#7c3aed" stroke="none" />
+<text x="934" y="1661" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" fill="#0f172a" font-weight="700" text-anchor="start">questions</text>
+<text x="934" y="1692" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#64748b" font-weight="400" text-anchor="start">Ordered, version-owned questions</text>
+<path d="M910,1712 H1630" stroke="#e2e8f0" stroke-width="1"/>
+<text x="934" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">KEY</text>
+<text x="1052" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">COLUMN</text>
+<text x="1410" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">DECLARED TYPE</text>
+<text x="1608" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="end">NULL</text>
+<rect x="922" y="1745" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<rect x="934" y="1749" width="30" height="23" rx="5" fill="#fff1cf" stroke="none" />
+<text x="949" y="1766" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#92400e" font-weight="700" text-anchor="middle">PK</text>
+<text x="1052" y="1767" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">id</text>
+<text x="1410" y="1767" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="1608" y="1767" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="934" y="1781" width="30" height="23" rx="5" fill="#e8f0fe" stroke="none" />
+<text x="949" y="1798" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d4ed8" font-weight="700" text-anchor="middle">FK</text>
+<text x="1052" y="1799" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">form_version_id</text>
+<text x="1410" y="1799" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="1608" y="1799" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="922" y="1809" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="1052" y="1831" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">position</text>
+<text x="1410" y="1831" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">INTEGER</text>
+<text x="1608" y="1831" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<text x="1052" y="1863" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">type</text>
+<text x="1410" y="1863" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(20)</text>
+<text x="1608" y="1863" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="922" y="1873" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="1052" y="1895" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">title</text>
+<text x="1410" y="1895" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(1000)</text>
+<text x="1608" y="1895" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<text x="1052" y="1927" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">description</text>
+<text x="1410" y="1927" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">TEXT</text>
+<text x="1608" y="1927" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="922" y="1937" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="1052" y="1959" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">required</text>
+<text x="1410" y="1959" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">BOOLEAN</text>
+<text x="1608" y="1959" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<text x="1052" y="1991" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">settings_json</text>
+<text x="1410" y="1991" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">JSON</text>
+<text x="1608" y="1991" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="922" y="2001" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="1052" y="2023" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">rules_json</text>
+<text x="1410" y="2023" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">JSON</text>
+<text x="1608" y="2023" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<path d="M934,2059 H1606" stroke="#e2e8f0" stroke-width="1"/>
+<text x="934" y="2087" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#7c3aed" font-weight="700" text-anchor="start">CONSTRAINTS &amp; EXPLICIT INDEXES</text>
+<text x="934" y="2113" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">PK</text>
+<text x="934" y="2136" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">id</text>
+<text x="934" y="2159" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">DEFAULT</text>
+<text x="934" y="2182" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">rules_json = '[]'</text>
+<text x="934" y="2205" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">UNIQUE</text>
+<text x="934" y="2228" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">question_version_pair: (id, form_version_id)</text>
+<text x="934" y="2251" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">UNIQUE</text>
+<text x="934" y="2274" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">unique_question_position: (form_version_id, position)</text>
+<text x="934" y="2297" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">CHECK</text>
+<text x="934" y="2320" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">question_position</text>
+<text x="934" y="2343" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">position &gt;= 0 AND typeof(position) = 'integer'</text>
+<text x="934" y="2366" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">CHECK</text>
+<text x="934" y="2389" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">question_type</text>
+<text x="934" y="2412" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">type IN ('short_text', 'long_text', 'multiple_choice', 'dropdown',</text>
+<text x="934" y="2435" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">'email', 'number', 'yes_no', 'rating', 'file_upload')</text>
+<text x="934" y="2458" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">CHECK</text>
+<text x="934" y="2481" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">required_boolean</text>
+<text x="934" y="2504" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">required IN (0, 1)</text>
+<text x="934" y="2527" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">INDEX</text>
+<text x="934" y="2550" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">ix_questions_form_version_id (form_version_id)</text>
+</g>
+<g id="table-answers">
+<rect x="1740" y="1616" width="720" height="907" rx="14" fill="#ffffff" stroke="#dbe3ef" filter="url(#shadow)"/>
+<rect x="1740" y="1616" width="720" height="6" rx="3" fill="#0f766e" stroke="none" />
+<text x="1764" y="1661" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" fill="#0f172a" font-weight="700" text-anchor="start">answers</text>
+<text x="1764" y="1692" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#64748b" font-weight="400" text-anchor="start">Typed values bound to the submitted version</text>
+<path d="M1740,1712 H2460" stroke="#e2e8f0" stroke-width="1"/>
+<text x="1764" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">KEY</text>
+<text x="1882" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">COLUMN</text>
+<text x="2240" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">DECLARED TYPE</text>
+<text x="2438" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="end">NULL</text>
+<rect x="1752" y="1745" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<rect x="1764" y="1749" width="30" height="23" rx="5" fill="#fff1cf" stroke="none" />
+<text x="1779" y="1766" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#92400e" font-weight="700" text-anchor="middle">PK</text>
+<rect x="1799" y="1749" width="30" height="23" rx="5" fill="#e8f0fe" stroke="none" />
+<text x="1814" y="1766" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d4ed8" font-weight="700" text-anchor="middle">FK</text>
+<text x="1882" y="1767" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">submission_id</text>
+<text x="2240" y="1767" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="2438" y="1767" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="1764" y="1781" width="30" height="23" rx="5" fill="#fff1cf" stroke="none" />
+<text x="1779" y="1798" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#92400e" font-weight="700" text-anchor="middle">PK</text>
+<rect x="1799" y="1781" width="30" height="23" rx="5" fill="#e8f0fe" stroke="none" />
+<text x="1814" y="1798" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d4ed8" font-weight="700" text-anchor="middle">FK</text>
+<text x="1882" y="1799" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">question_id</text>
+<text x="2240" y="1799" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="2438" y="1799" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="1752" y="1809" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<rect x="1764" y="1813" width="30" height="23" rx="5" fill="#e8f0fe" stroke="none" />
+<text x="1779" y="1830" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d4ed8" font-weight="700" text-anchor="middle">FK</text>
+<text x="1882" y="1831" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">form_version_id</text>
+<text x="2240" y="1831" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="2438" y="1831" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<text x="1882" y="1863" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">text_value</text>
+<text x="2240" y="1863" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">TEXT</text>
+<text x="2438" y="1863" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b" font-weight="400" text-anchor="end">yes</text>
+<rect x="1752" y="1873" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="1882" y="1895" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">number_value</text>
+<text x="2240" y="1895" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">FLOAT</text>
+<text x="2438" y="1895" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b" font-weight="400" text-anchor="end">yes</text>
+<text x="1882" y="1927" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">boolean_value</text>
+<text x="2240" y="1927" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">INTEGER</text>
+<text x="2438" y="1927" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b" font-weight="400" text-anchor="end">yes</text>
+<rect x="1752" y="1937" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<rect x="1764" y="1941" width="30" height="23" rx="5" fill="#e8f0fe" stroke="none" />
+<text x="1779" y="1958" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d4ed8" font-weight="700" text-anchor="middle">FK</text>
+<text x="1882" y="1959" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">selected_option_id</text>
+<text x="2240" y="1959" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="2438" y="1959" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b" font-weight="400" text-anchor="end">yes</text>
+<text x="1882" y="1991" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">file_value</text>
+<text x="2240" y="1991" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">JSON</text>
+<text x="2438" y="1991" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#64748b" font-weight="400" text-anchor="end">yes</text>
+<path d="M1764,2027 H2436" stroke="#e2e8f0" stroke-width="1"/>
+<text x="1764" y="2055" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#0f766e" font-weight="700" text-anchor="start">CONSTRAINTS &amp; EXPLICIT INDEXES</text>
+<text x="1764" y="2081" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">PK</text>
+<text x="1764" y="2104" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">submission_id, question_id</text>
+<text x="1764" y="2127" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">CHECK</text>
+<text x="1764" y="2150" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">answer_boolean</text>
+<text x="1764" y="2173" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">boolean_value IS NULL OR boolean_value IN (0, 1)</text>
+<text x="1764" y="2196" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">CHECK</text>
+<text x="1764" y="2219" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">answer_number</text>
+<text x="1764" y="2242" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">number_value IS NULL OR typeof(number_value) IN ('integer', 'real')</text>
+<text x="1764" y="2265" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">CHECK</text>
+<text x="1764" y="2288" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">one_answer_value</text>
+<text x="1764" y="2311" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">(text_value IS NOT NULL) + (number_value IS NOT NULL) +</text>
+<text x="1764" y="2334" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">(boolean_value IS NOT NULL) + (selected_option_id IS NOT NULL) +</text>
+<text x="1764" y="2357" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">(file_value IS NOT NULL) = 1</text>
+<text x="1764" y="2380" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">INDEX</text>
+<text x="1764" y="2403" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">ix_answers_form_version_id (form_version_id)</text>
+<text x="1764" y="2426" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">INDEX</text>
+<text x="1764" y="2449" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">ix_answers_question_id (question_id)</text>
+<text x="1764" y="2472" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">INDEX</text>
+<text x="1764" y="2495" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">ix_answers_selected_option_id (selected_option_id)</text>
+</g>
+<g id="table-attachments">
+<rect x="2570" y="1616" width="720" height="356" rx="14" fill="#ffffff" stroke="#dbe3ef" filter="url(#shadow)"/>
+<rect x="2570" y="1616" width="720" height="6" rx="3" fill="#b45309" stroke="none" />
+<text x="2594" y="1661" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" fill="#0f172a" font-weight="700" text-anchor="start">attachments</text>
+<text x="2594" y="1692" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#64748b" font-weight="400" text-anchor="start">Transactional file bytes</text>
+<path d="M2570,1712 H3290" stroke="#e2e8f0" stroke-width="1"/>
+<text x="2594" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">KEY</text>
+<text x="2712" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">COLUMN</text>
+<text x="3070" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">DECLARED TYPE</text>
+<text x="3268" y="1738" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#64748b" font-weight="700" text-anchor="end">NULL</text>
+<rect x="2582" y="1745" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<rect x="2594" y="1749" width="30" height="23" rx="5" fill="#fff1cf" stroke="none" />
+<text x="2609" y="1766" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#92400e" font-weight="700" text-anchor="middle">PK</text>
+<rect x="2629" y="1749" width="30" height="23" rx="5" fill="#e8f0fe" stroke="none" />
+<text x="2644" y="1766" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d4ed8" font-weight="700" text-anchor="middle">FK</text>
+<text x="2712" y="1767" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">submission_id</text>
+<text x="3070" y="1767" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="3268" y="1767" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="2594" y="1781" width="30" height="23" rx="5" fill="#fff1cf" stroke="none" />
+<text x="2609" y="1798" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#92400e" font-weight="700" text-anchor="middle">PK</text>
+<rect x="2629" y="1781" width="30" height="23" rx="5" fill="#e8f0fe" stroke="none" />
+<text x="2644" y="1798" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" fill="#1d4ed8" font-weight="700" text-anchor="middle">FK</text>
+<text x="2712" y="1799" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">question_id</text>
+<text x="3070" y="1799" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(36)</text>
+<text x="3268" y="1799" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<rect x="2582" y="1809" width="696" height="32" rx="5" fill="#f8fafc" stroke="none" />
+<text x="2712" y="1831" font-family="Consolas, Liberation Mono, monospace" font-size="19" fill="#0f172a" font-weight="400" text-anchor="start">content</text>
+<text x="3070" y="1831" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#475569" font-weight="400" text-anchor="start">BLOB</text>
+<text x="3268" y="1831" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#334155" font-weight="400" text-anchor="end">no</text>
+<path d="M2594,1867 H3266" stroke="#e2e8f0" stroke-width="1"/>
+<text x="2594" y="1895" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" fill="#b45309" font-weight="700" text-anchor="start">CONSTRAINTS &amp; EXPLICIT INDEXES</text>
+<text x="2594" y="1921" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#b45309" font-weight="700" text-anchor="start">PK</text>
+<text x="2594" y="1944" font-family="Consolas, Liberation Mono, monospace" font-size="16" fill="#334155" font-weight="400" text-anchor="start">submission_id, question_id</text>
+</g>
+<rect x="80" y="788" width="720" height="362" rx="14" fill="#f1f5f9" stroke="#e2e8f0" />
+<text x="104" y="827" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" fill="#475569" font-weight="700" text-anchor="start">Reading this schema</text>
+<text x="104" y="864" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">PK = primary key; FK = foreign-key participant; UQ =</text>
+<text x="104" y="888" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">single-column uniqueness. Composite keys are listed in full below</text>
+<text x="104" y="912" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">each table and in the relationship register.</text>
+<text x="104" y="936" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start"></text>
+<text x="104" y="960" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">NULL yes = optional column. Endpoint 1 = exactly one; 0..1 =</text>
+<text x="104" y="984" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">optional one; 0..* = zero or many. Connectors identify table</text>
+<text x="104" y="1008" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">relationships; R1–R10 give exact column tuples below.</text>
+<text x="104" y="1032" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start"></text>
+<text x="104" y="1056" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">INDEX = ordinary lookup index. UNIQUE INDEX with WHERE = filtered</text>
+<text x="104" y="1080" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">uniqueness. Implicit SQLite PK/UNIQUE auto-indexes are</text>
+<text x="104" y="1104" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">represented by their key constraints.</text>
+<text x="104" y="1128" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start"></text>
+<rect x="2570" y="852" width="720" height="386" rx="14" fill="#f1f5f9" stroke="#e2e8f0" />
+<text x="2594" y="891" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" fill="#475569" font-weight="700" text-anchor="start">Database / application boundary</text>
+<text x="2594" y="928" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">SQL constraints and declared types are reflected from the</text>
+<text x="2594" y="952" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">migrated database. UUIDs, timestamps and most defaults are</text>
+<text x="2594" y="976" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">supplied by Python; only SQL DEFAULT values are shown.</text>
+<text x="2594" y="1000" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start"></text>
+<text x="2594" y="1024" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">VARCHAR(n) does not enforce length in SQLite. Python validates</text>
+<text x="2594" y="1048" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">lengths, email/finite numbers, JSON configuration, forward-only</text>
+<text x="2594" y="1072" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">logic, 100 questions / 50 choices, ratings 3–10 and uploads (2</text>
+<text x="2594" y="1096" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">MiB/file; 3 upload questions).</text>
+<text x="2594" y="1120" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start"></text>
+<text x="2594" y="1144" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">Services create a draft for each new form. SQL does not require</text>
+<text x="2594" y="1168" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">parents to have children. Published content is immutable through</text>
+<text x="2594" y="1192" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start">services; the active flag can change.</text>
+<text x="2594" y="1216" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#475569" font-weight="400" text-anchor="start"></text>
+<text x="80" y="2723" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="32" fill="#0f172a" font-weight="700" text-anchor="start">Foreign-key relationship register</text>
+<text x="80" y="2758" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" fill="#64748b" font-weight="400" text-anchor="start">Complete column pairs, database cardinality and deletion policy — including composite and optional relationships.</text>
+<rect x="80" y="2789" width="1580" height="100" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+<rect x="94" y="2803" width="52" height="28" rx="7" fill="#2563eb" stroke="none" />
+<text x="120" y="2823" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">R1</text>
+<text x="164" y="2822" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#0f172a" font-weight="600" text-anchor="start">forms → form_versions</text>
+<text x="1636" y="2822" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#2563eb" font-weight="600" text-anchor="end">1 : 0..*   ·   ON DELETE CASCADE</text>
+<text x="104" y="2854" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">PARENT  forms (id)</text>
+<text x="104" y="2878" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">CHILD   form_versions (form_id)</text>
+<rect x="80" y="2901" width="1580" height="100" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+<rect x="94" y="2915" width="52" height="28" rx="7" fill="#2563eb" stroke="none" />
+<text x="120" y="2935" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">R2</text>
+<text x="164" y="2934" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#0f172a" font-weight="600" text-anchor="start">form_versions → questions</text>
+<text x="1636" y="2934" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#2563eb" font-weight="600" text-anchor="end">1 : 0..*   ·   ON DELETE CASCADE</text>
+<text x="104" y="2966" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">PARENT  form_versions (id)</text>
+<text x="104" y="2990" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">CHILD   questions (form_version_id)</text>
+<rect x="80" y="3013" width="1580" height="100" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+<rect x="94" y="3027" width="52" height="28" rx="7" fill="#7c3aed" stroke="none" />
+<text x="120" y="3047" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">R3</text>
+<text x="164" y="3046" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#0f172a" font-weight="600" text-anchor="start">questions → question_options</text>
+<text x="1636" y="3046" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#7c3aed" font-weight="600" text-anchor="end">1 : 0..*   ·   ON DELETE CASCADE</text>
+<text x="104" y="3078" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">PARENT  questions (id)</text>
+<text x="104" y="3102" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">CHILD   question_options (question_id)</text>
+<rect x="80" y="3125" width="1580" height="100" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+<rect x="94" y="3139" width="52" height="28" rx="7" fill="#2563eb" stroke="none" />
+<text x="120" y="3159" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">R4</text>
+<text x="164" y="3158" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#0f172a" font-weight="600" text-anchor="start">form_versions → submissions</text>
+<text x="1636" y="3158" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#2563eb" font-weight="600" text-anchor="end">1 : 0..*   ·   ON DELETE RESTRICT</text>
+<text x="104" y="3190" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">PARENT  form_versions (id)</text>
+<text x="104" y="3214" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">CHILD   submissions (form_version_id)</text>
+<rect x="80" y="3237" width="1580" height="100" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+<rect x="94" y="3251" width="52" height="28" rx="7" fill="#0f766e" stroke="none" />
+<text x="120" y="3271" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">R5</text>
+<text x="164" y="3270" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#0f172a" font-weight="600" text-anchor="start">submissions → answers</text>
+<text x="1636" y="3270" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#0f766e" font-weight="600" text-anchor="end">1 : 0..*   ·   ON DELETE CASCADE</text>
+<text x="104" y="3302" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">PARENT  submissions (id, form_version_id)</text>
+<text x="104" y="3326" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">CHILD   answers (submission_id, form_version_id)</text>
+<rect x="1710" y="2789" width="1580" height="100" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+<rect x="1724" y="2803" width="52" height="28" rx="7" fill="#7c3aed" stroke="none" />
+<text x="1750" y="2823" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">R6</text>
+<text x="1794" y="2822" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#0f172a" font-weight="600" text-anchor="start">questions → answers</text>
+<text x="3266" y="2822" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#7c3aed" font-weight="600" text-anchor="end">1 : 0..*   ·   ON DELETE RESTRICT</text>
+<text x="1734" y="2854" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">PARENT  questions (id, form_version_id)</text>
+<text x="1734" y="2878" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">CHILD   answers (question_id, form_version_id)</text>
+<rect x="1710" y="2901" width="1580" height="100" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+<rect x="1724" y="2915" width="52" height="28" rx="7" fill="#7c3aed" stroke="none" />
+<text x="1750" y="2935" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">R7</text>
+<text x="1794" y="2934" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#0f172a" font-weight="600" text-anchor="start">question_options → answers</text>
+<text x="3266" y="2934" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#7c3aed" font-weight="600" text-anchor="end">0..1 : 0..*   ·   ON DELETE RESTRICT</text>
+<text x="1734" y="2966" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">PARENT  question_options (id, question_id)</text>
+<text x="1734" y="2990" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">CHILD   answers (selected_option_id, question_id)</text>
+<rect x="1710" y="3013" width="1580" height="100" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+<rect x="1724" y="3027" width="52" height="28" rx="7" fill="#0f766e" stroke="none" />
+<text x="1750" y="3047" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">R8</text>
+<text x="1794" y="3046" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#0f172a" font-weight="600" text-anchor="start">answers → attachments</text>
+<text x="3266" y="3046" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#0f766e" font-weight="600" text-anchor="end">1 : 0..1   ·   ON DELETE CASCADE</text>
+<text x="1734" y="3078" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">PARENT  answers (submission_id, question_id)</text>
+<text x="1734" y="3102" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">CHILD   attachments (submission_id, question_id)</text>
+<rect x="1710" y="3125" width="1580" height="100" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+<rect x="1724" y="3139" width="52" height="28" rx="7" fill="#2563eb" stroke="none" />
+<text x="1750" y="3159" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">R9</text>
+<text x="1794" y="3158" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#0f172a" font-weight="600" text-anchor="start">form_versions → response_sessions</text>
+<text x="3266" y="3158" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#2563eb" font-weight="600" text-anchor="end">1 : 0..*   ·   ON DELETE CASCADE</text>
+<text x="1734" y="3190" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">PARENT  form_versions (id)</text>
+<text x="1734" y="3214" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">CHILD   response_sessions (form_version_id)</text>
+<rect x="1710" y="3237" width="1580" height="100" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+<rect x="1724" y="3251" width="52" height="28" rx="7" fill="#0f766e" stroke="none" />
+<text x="1750" y="3271" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">R10</text>
+<text x="1794" y="3270" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="21" fill="#0f172a" font-weight="600" text-anchor="start">submissions → response_sessions</text>
+<text x="3266" y="3270" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" fill="#0f766e" font-weight="600" text-anchor="end">0..1 : 0..1   ·   ON DELETE CASCADE</text>
+<text x="1734" y="3302" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">PARENT  submissions (id)</text>
+<text x="1734" y="3326" font-family="Consolas, Liberation Mono, monospace" font-size="18" fill="#475569" font-weight="400" text-anchor="start">CHILD   response_sessions (completed_submission_id)</text>
+<path d="M80,3395 H3290" stroke="#e2e8f0" stroke-width="1"/>
+<text x="80" y="3431" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#64748b" font-weight="400" text-anchor="start">Source: backend/migrations/ + backend/app/models/  ·  Generated from a new, empty migration-built database.</text>
+<text x="3290" y="3431" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" fill="#64748b" font-weight="400" text-anchor="end">Head: 0003_sessions_files  ·  alembic_version bookkeeping omitted</text>
+</svg>

@@ -176,19 +176,9 @@ docs/               Technical guides and application screenshots
 
 Eight relational tables separate editable definitions, immutable publications and collected data.
 
-```mermaid
-erDiagram
-    forms ||--o{ form_versions : contains
-    form_versions ||--o{ questions : defines
-    questions ||--o{ question_options : offers
-    form_versions ||--o{ submissions : receives
-    submissions ||--o{ answers : contains
-    questions ||--o{ answers : identifies
-    question_options o|--o{ answers : selects
-    answers ||--o| attachments : stores
-    form_versions ||--o{ response_sessions : tracks
-    submissions o|--o| response_sessions : completes
-```
+[![Complete SQLite schema with columns, keys, constraints, indexes and relationship mappings](docs/diagrams/database-schema.svg)](docs/diagrams/database-schema.svg)
+
+[Open the full-size schema](docs/diagrams/database-schema.svg) to inspect all 48 columns, 10 foreign keys, 11 CHECK constraints and 13 explicit indexes. The image is generated from an isolated migration-built database and includes nullability, SQL defaults, composite keys, cardinalities and deletion policies.
 
 | Table | Key fields and role |
 | :--- | :--- |

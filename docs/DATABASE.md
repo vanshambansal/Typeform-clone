@@ -2,19 +2,11 @@
 
 Native SQLite contains eight tables. Alembic migrations in `backend/migrations/` are the schema history; the application never recreates or seeds the database at startup.
 
-```mermaid
-erDiagram
-    forms ||--o{ form_versions : contains
-    form_versions ||--o{ questions : defines
-    questions ||--o{ question_options : offers
-    form_versions ||--o{ submissions : receives
-    submissions ||--o{ answers : contains
-    questions ||--o{ answers : identifies
-    question_options o|--o{ answers : selects
-    answers ||--o| attachments : stores
-    form_versions ||--o{ response_sessions : tracks
-    submissions o|--o| response_sessions : completes
-```
+[![Complete SQLite schema with columns, keys, constraints, indexes and relationship mappings](diagrams/database-schema.svg)](diagrams/database-schema.svg)
+
+[Open the full-size vector image](diagrams/database-schema.svg) and zoom to read the complete schema. It contains all **48 columns, 10 foreign keys, 11 CHECK constraints and 13 explicit indexes**, including three partial unique indexes.
+
+Each table shows declared types, nullability, primary keys, unique constraints, SQL defaults and exact CHECK/index definitions. The relationship register identifies complete foreign-key column tuples, cardinalities and `ON DELETE` policies, including composite and optional relationships. `PK` means primary key, `FK` marks a foreign-key participant, and `UQ` marks single-column uniqueness; composite uniqueness is listed below the fields. Implicit SQLite PK/UNIQUE indexes are represented by their constraints, rather than counted as explicit indexes.
 
 | Table | Main fields and purpose |
 | --- | --- |
@@ -43,3 +35,21 @@ Settings/rules JSON represents small validated per-question variations, not a se
 Tracked starts come from a valid partial save or final submission, not page views. Completing a session clears its partial payload; late saves cannot reopen it. Historical submissions without sessions do not inflate the completion denominator.
 
 The explicit seed command creates two published mixed-question forms and 13 responses, skipping existing fixture IDs. Keep the database outside replaceable releases and back it up before migration; see [deployment](DEPLOYMENT.md).
+
+## Maintaining the diagram
+
+[The generator](diagrams/generate_schema.py) uses the existing backend dependencies to migrate a new temporary SQLite database and inspect its schema. It never reads the application database or includes user data. Alembic's `alembic_version` bookkeeping table is omitted from the image.
+
+From the repository root, after installing backend development dependencies:
+
+```powershell
+# Windows PowerShell
+backend/.venv/Scripts/python.exe docs/diagrams/generate_schema.py
+```
+
+```sh
+# Linux / macOS
+backend/.venv/bin/python docs/diagrams/generate_schema.py
+```
+
+Regenerate after schema changes and review the layout if fields or tables change. The SVG is self-contained, scalable and uses no external assets. SQLite does not enforce `VARCHAR(n)` length limits; Python validation enforces these and other application limits. UUIDs, timestamps and most defaults are supplied by Python; the diagram labels database defaults only. Published-content immutability is enforced by services, while the active-publication flag can change.
