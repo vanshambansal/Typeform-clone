@@ -295,35 +295,32 @@ export function Results({ id }: { id: string }) {
             </>
           )}
           <div className="results-filters">
-            <div className="results-version-filter">
-              <span>Version</span>
-              <Select
-                disabled={!available}
-                value={versionId || "all"}
-                onValueChange={(value) => {
-                  setSelectedVersion(value === "all" ? "" : value);
-                  setPage(1);
-                }}
+            <Select
+              disabled={!available}
+              value={versionId || "all"}
+              onValueChange={(value) => {
+                setSelectedVersion(value === "all" ? "" : value);
+                setPage(1);
+              }}
+            >
+              <SelectTrigger
+                aria-label="Results version"
+                className="results-version-select"
               >
-                <SelectTrigger
-                  aria-label="Results version"
-                  className="results-version-select"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {tab !== "summary" && (
-                    <SelectItem value="all">All versions</SelectItem>
-                  )}
-                  {versions.data.items.map((version) => (
-                    <SelectItem key={version.id} value={version.id}>
-                      Version {version.version_number}
-                      {version.is_active ? " - Live" : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {tab !== "summary" && (
+                  <SelectItem value="all">All versions</SelectItem>
+                )}
+                {versions.data.items.map((version) => (
+                  <SelectItem key={version.id} value={version.id}>
+                    Version {version.version_number}
+                    {version.is_active ? " - Live" : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <button
               className="icon-button"
               aria-label="Refresh results"

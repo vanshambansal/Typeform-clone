@@ -184,21 +184,15 @@
   gap: 16px;
   margin-left: auto;
 }
-.results-version-filter {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted-foreground);
-  font-size: 14px;
-}
 .results-version-select {
-  min-width: 170px;
+  width: fit-content;
+  min-width: 0;
   height: 36px;
   color: var(--foreground);
   background: var(--background);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 7px 12px;
+  padding: 7px 10px;
   font-size: 14px;
 }
 .export-placeholder {
@@ -471,10 +465,6 @@ body:has(.response-detail) [data-slot="dialog-overlay"] {
   }
   .results-filters {
     gap: 5px;
-  }
-  .results-version-filter {
-    font-size: 0;
-    gap: 0;
   }
   .export-placeholder {
     display: none;
