@@ -4,6 +4,8 @@ Updated: 2026-12-12 (Asia/Calcutta).
 
 ## Current state
 
+Active implementation of all bounded bonus features authorised by the user. Backend customization, forward-only branching and CSV export pass 44 tests. Frontend integration is in progress; the draft re-entry browser regression is being resolved. Further bonuses, visual comparison and release verification remain pending. Chrome DevTools has reconnected and authenticated reference access is restored.
+
 Core application implemented locally. Creator workspace, all eight question types, autosaving builder, desktop/mobile preview, publishing/sharing, animated public respondent flow and historical results are integrated. Deployment and exact visual fidelity remain unverified.
 
 ## Verified milestones

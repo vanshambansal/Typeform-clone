@@ -4,9 +4,11 @@ from email_validator import EmailNotValidError, validate_email
 
 from app.errors import AppError
 from app.schemas.forms import CHOICE_TYPES, DraftInput
+from app.validation.branching import question_path, validate_rules
 
 
 def validate_publication(definition: DraftInput) -> None:
+    validate_rules(definition.model_dump()["questions"])
     errors = []
     if not definition.title.strip():
         errors.append({"field": "title", "message": "Give your form a name."})
@@ -60,7 +62,8 @@ def normalise_answers(definition: dict, supplied: list) -> dict:
             values[question_id] = value
 
     normalised = {}
-    for question_id, question in questions.items():
+    for question in question_path(definition, values):
+        question_id = question["id"]
         value = values.get(question_id)
         missing = value is None or (isinstance(value, str) and not value.strip())
         message = None

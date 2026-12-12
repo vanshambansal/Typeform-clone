@@ -1,10 +1,12 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.database import get_session
 from app.services import results
+from app.services.exports import export_responses
 
 router = APIRouter(prefix="/forms", tags=["Results"])
 Database = Annotated[Session, Depends(get_session)]
@@ -34,3 +36,15 @@ def detail(form_id: str, submission_id: str, db: Database):
 @router.get("/{form_id}/summary")
 def summary(form_id: str, version_id: str, db: Database):
     return results.summary(db, form_id, version_id)
+
+
+@router.get("/{form_id}/export.csv")
+def export_csv(form_id: str, version_id: str, db: Database):
+    return Response(
+        export_responses(db, form_id, version_id),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": 'attachment; filename="responses.csv"',
+            "Cache-Control": "no-store",
+        },
+    )

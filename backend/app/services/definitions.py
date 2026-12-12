@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.errors import AppError
 from app.models import Form, FormVersion, Question, QuestionOption
 from app.models.definition import new_id
+from app.schemas.customization import FormConfig
 from app.schemas.forms import DraftInput
 
 
@@ -57,6 +58,7 @@ def read_definition(session: Session, version: FormVersion) -> dict:
         )
     return {
         "title": version.title,
+        "config": FormConfig.model_validate(version.config_json).model_dump(),
         "questions": [
             {
                 "id": question.id,
@@ -66,6 +68,7 @@ def read_definition(session: Session, version: FormVersion) -> dict:
                 "required": question.required,
                 "settings": question.settings_json,
                 "options": by_question.get(question.id, []),
+                "rules": question.rules_json,
             }
             for question in questions
         ],
@@ -128,6 +131,7 @@ def synchronise_draft(session: Session, draft: FormVersion, incoming: DraftInput
         question.type, question.title = value.type, value.title
         question.description, question.required = value.description, value.required
         question.settings_json = value.settings
+        question.rules_json = [rule.model_dump() for rule in value.rules]
     session.flush()
 
     for value in incoming.questions:
@@ -158,14 +162,20 @@ def synchronise_draft(session: Session, draft: FormVersion, incoming: DraftInput
             option.position, option.label = position, item.label
         session.flush()
     draft.title = incoming.title
+    draft.config_json = incoming.config.model_dump()
 
 
 def copy_definition(session: Session, source: dict, target: FormVersion) -> None:
     target.title = source["title"]
+    target.config_json = source.get("config", FormConfig().model_dump())
+    question_ids = {value["id"]: new_id() for value in source["questions"]}
+    option_ids = {
+        option["id"]: new_id() for value in source["questions"] for option in value["options"]
+    }
     question_pairs = []
     for position, value in enumerate(source["questions"]):
         question = Question(
-            id=new_id(),
+            id=question_ids[value["id"]],
             form_version_id=target.id,
             position=position,
             type=value["type"],
@@ -173,6 +183,13 @@ def copy_definition(session: Session, source: dict, target: FormVersion) -> None
             description=value["description"],
             required=value["required"],
             settings_json=value["settings"],
+            rules_json=[
+                {
+                    "value": option_ids.get(rule["value"], rule["value"]),
+                    "target": question_ids.get(rule["target"], rule["target"]),
+                }
+                for rule in value.get("rules", [])
+            ],
         )
         session.add(question)
         question_pairs.append((question, value))
@@ -181,7 +198,10 @@ def copy_definition(session: Session, source: dict, target: FormVersion) -> None
         for position, option in enumerate(value["options"]):
             session.add(
                 QuestionOption(
-                    id=new_id(), question_id=question.id, position=position, label=option["label"]
+                    id=option_ids[option["id"]],
+                    question_id=question.id,
+                    position=position,
+                    label=option["label"],
                 )
             )
     session.flush()

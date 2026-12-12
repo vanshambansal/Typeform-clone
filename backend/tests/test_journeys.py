@@ -324,3 +324,70 @@ def test_concurrent_retries_return_one_persisted_submission(client):
     assert sorted(response.status_code for response in responses) == [200, 201]
     assert responses[0].json() == responses[1].json()
     assert client.get(f"/api/v1/forms/{form_id}/responses").json()["total"] == 1
+
+
+def test_csv_uses_historical_labels_and_quotes_user_text(client):
+    import csv
+    from io import StringIO
+
+    form_id, slug, _revision, public = make_form(
+        client, [question("short_text"), question("multiple_choice")]
+    )
+    option = public["definition"]["questions"][1]["options"][0]["id"]
+    submit(client, slug, public, ['=SUM(1,2)\nquoted "text"', option])
+    exported = client.get(
+        f"/api/v1/forms/{form_id}/export.csv", params={"version_id": public["version_id"]}
+    )
+    assert exported.status_code == 200
+    rows = list(csv.reader(StringIO(exported.text.lstrip("\ufeff"))))
+    assert rows[1][3] == '\'=SUM(1,2)\nquoted "text"'
+    assert rows[1][4] == "First"
+    assert "attachment" in exported.headers["content-disposition"]
+
+
+def test_customization_is_versioned_and_duplicate_is_independent(client):
+    form_id, slug, revision, original = make_form(client)
+    draft = client.get(f"/api/v1/forms/{form_id}/draft").json()["draft"]
+    draft["config"]["theme"]["background"] = "#123456"
+    draft["config"]["ending"]["title"] = "Much appreciated"
+    saved = client.put(
+        f"/api/v1/forms/{form_id}/draft", json={"expected_revision": revision, "draft": draft}
+    ).json()
+    assert client.get(f"/api/v1/public/forms/{slug}").json() == original
+    client.post(f"/api/v1/forms/{form_id}/publish", json={"expected_revision": saved["revision"]})
+    assert (
+        client.get(f"/api/v1/public/forms/{slug}").json()["definition"]["config"] == draft["config"]
+    )
+    clone = client.post(
+        f"/api/v1/forms/{form_id}/duplicate", json={"expected_revision": saved["revision"]}
+    ).json()
+    assert clone["draft"]["config"] == draft["config"]
+
+
+def test_branching_skips_required_questions_and_remaps_copied_identifiers(client):
+    first, skipped, last = question("yes_no"), question(), question("rating")
+    first["rules"] = [{"value": True, "target": last["id"]}]
+    form_id, slug, revision, public = make_form(client, [first, skipped, last])
+    published_first, _skipped, published_last = public["definition"]["questions"]
+    assert published_first["rules"][0]["target"] == published_last["id"]
+    result = submit(client, slug, public, [True, None, 4])
+    assert result.status_code == 201, result.text
+    assert len(client.get(f"/api/v1/forms/{form_id}/responses").json()["items"][0]["answers"]) == 2
+    assert submit(client, slug, public, [False, None, 4]).status_code == 422
+    clone = client.post(
+        f"/api/v1/forms/{form_id}/duplicate", json={"expected_revision": revision}
+    ).json()["draft"]
+    assert clone["questions"][0]["rules"][0]["target"] == clone["questions"][2]["id"]
+
+
+def test_backward_branch_is_rejected_at_publication(client):
+    form_id, _slug, revision, _public = make_form(client, [question("yes_no")])
+    draft = client.get(f"/api/v1/forms/{form_id}/draft").json()["draft"]
+    draft["questions"][0]["rules"] = [{"value": True, "target": draft["questions"][0]["id"]}]
+    saved = client.put(
+        f"/api/v1/forms/{form_id}/draft", json={"expected_revision": revision, "draft": draft}
+    ).json()
+    response = client.post(
+        f"/api/v1/forms/{form_id}/publish", json={"expected_revision": saved["revision"]}
+    )
+    assert response.status_code == 422

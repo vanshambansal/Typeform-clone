@@ -4,7 +4,7 @@ Approved by the user's request to implement the proposed plan. Hosting and measu
 
 ## Product behaviour
 
-Single shared demo creator/workspace, no login or visitor isolation. All required features plus search, question duplication and desktop/mobile preview. CSV, themes, branching, uploads, dark mode and partial responses remain deferred.
+Single shared demo creator/workspace, no login or visitor isolation. The user has now authorised the bounded bonus implementations: version-specific CSV, versioned theme/ending settings, forward-only choice rules, response-session/partial tracking, capped file uploads and creator dark mode. These are implemented and verified incrementally; consult PROGRESS for current completion.
 
 One mutable draft per form; autosave does not affect public content. Publish validates an expected saved revision and atomically creates/reuses and activates its immutable definition. Published versions preserve question text/options/settings/order and historical answers. Public links stay stable. Existing respondents may finish their loaded historical version while the form is open. Unpublish closes all new loads/submissions without deleting history. Summaries are version-specific.
 
@@ -42,6 +42,8 @@ UUID string identities; browser-generated draft question/option IDs, server-gene
 | answers | submission_id, question_id, form_version_id, text_value, number_value, boolean_value, selected_option_id; primary key submission/question; exactly one value field present |
 
 Composite foreign keys pair answer version with submission/question and selected option with question, with matching unique parent keys. Historical references restrict accidental definition deletion. Whole-form deletion explicitly removes responses before definitions. Enable foreign keys per connection. Short writes reserve the writer before eligibility/revision checks, with bounded lock wait. Use rollback journal initially. SQLite is outside Git and replaceable releases. Alembic owns migrations.
+
+Bonus extension: `form_versions.config_json` stores validated theme/ending settings; `questions.rules_json` stores equality rules targeting a later question or the ending. Publication validates rules; copying remaps question/option references. Server answer validation computes the same forward-only path as the respondent. CSV exports one published version and uses its historical labels, all matching responses and formula-safe cells. No additional runtime dependencies.
 
 ## State, autosave and previews
 

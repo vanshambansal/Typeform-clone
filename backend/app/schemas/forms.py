@@ -11,6 +11,8 @@ from pydantic import (
     model_validator,
 )
 
+from app.schemas.customization import BranchRule, FormConfig
+
 QuestionType = Literal[
     "short_text", "long_text", "multiple_choice", "dropdown", "email", "number", "yes_no", "rating"
 ]
@@ -40,6 +42,7 @@ class QuestionInput(InputModel):
     required: StrictBool = False
     settings: dict[str, Any] = Field(default_factory=dict)
     options: list[OptionInput] = Field(default_factory=list, max_length=50)
+    rules: list[BranchRule] = Field(default_factory=list, max_length=50)
 
     _valid_id = field_validator("id")(canonical_id)
 
@@ -62,6 +65,7 @@ class QuestionInput(InputModel):
 class DraftInput(InputModel):
     title: str = Field(max_length=200)
     questions: list[QuestionInput] = Field(default_factory=list, max_length=100)
+    config: FormConfig = Field(default_factory=FormConfig)
 
     @model_validator(mode="after")
     def unique_identifiers(self):

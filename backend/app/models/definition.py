@@ -67,6 +67,7 @@ class FormVersion(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
     published_at: Mapped[datetime | None] = mapped_column(DateTime)
+    config_json: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class Question(Base):
@@ -92,6 +93,7 @@ class Question(Base):
     description: Mapped[str] = mapped_column(Text, default="")
     required: Mapped[bool] = mapped_column(Boolean, default=False)
     settings_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    rules_json: Mapped[list] = mapped_column(JSON, default=list)
 
 
 class QuestionOption(Base):
