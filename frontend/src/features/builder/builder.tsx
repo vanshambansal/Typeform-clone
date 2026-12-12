@@ -46,21 +46,26 @@ import { QuestionList } from "./question-list";
 import { QuestionPicker } from "./question-picker";
 import { QuestionSettings } from "./question-settings";
 import { useAutosave } from "./use-autosave";
+import { CustomizationDialog } from "./customization-dialog";
 
 export function Builder({ id }: { id: string }) {
   const query = useQuery({
-    queryKey: ["draft", id],
+    // The editor gets a fresh snapshot on entry; its reducer owns mounted edits.
+    queryKey: ["editor-draft", id],
     queryFn: () => api.draft(id),
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
-    staleTime: Infinity,
+    staleTime: 0,
+    gcTime: 0,
   });
   if (query.isPending) return <LoadingState />;
   if (query.error)
     return (
       <ErrorState message={query.error.message} retry={() => query.refetch()} />
     );
-  return <BuilderEditor key={id} initial={query.data} />;
+  return (
+    <BuilderEditor key={`${id}:${query.data.revision}`} initial={query.data} />
+  );
 }
 
 function BuilderEditor({ initial }: { initial: DraftResponse }) {
@@ -73,6 +78,9 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
     initial.draft.questions[0]?.id ?? null,
   );
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [panel, setPanel] = useState<"design" | "ending" | "logic" | null>(
+    null,
+  );
   const [preview, setPreview] = useState<FormDefinition | null>(null);
   const [mobile, setMobile] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -131,6 +139,7 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
       const base = createQuestion(type);
       update({
         type,
+        rules: [],
         settings: base.settings,
         options:
           ["multiple_choice", "dropdown"].includes(type) &&
@@ -157,7 +166,11 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
       await autosave.flush();
       router.push(href);
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(
+        error instanceof ApiError
+          ? (error.fieldErrors[0]?.message ?? error.message)
+          : (error as Error).message,
+      );
       setBusy(false);
     }
   }
@@ -183,7 +196,11 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
         const first = [...fields][0];
         if (first) setSelectedId(first);
       }
-      toast.error((error as Error).message);
+      toast.error(
+        error instanceof ApiError
+          ? (error.fieldErrors[0]?.message ?? error.message)
+          : (error as Error).message,
+      );
     } finally {
       setBusy(false);
     }
@@ -284,9 +301,7 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
               <button
                 className="icon-button"
                 aria-label="Ending settings"
-                onClick={() =>
-                  toast.info("Thank-you screen customisation is coming soon")
-                }
+                onClick={() => setPanel("ending")}
               >
                 <Plus size={17} />
               </button>
@@ -314,7 +329,7 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
             </Button>
             <button
               className="toolbar-design"
-              onClick={() => toast.info("Custom themes are coming soon")}
+              onClick={() => setPanel("design")}
             >
               <Palette size={18} /> Design
             </button>
@@ -366,6 +381,7 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
             <QuestionCanvas
               key={selected.id}
               question={selected}
+              definition={draft}
               index={selectedIndex}
               disabled={busy}
               mobile={mobile}
@@ -391,6 +407,7 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
             onChange={update}
             onTypeChange={changeType}
             disabled={busy}
+            onLogic={() => setPanel("logic")}
           />
         ) : (
           <aside className="question-settings">
@@ -411,6 +428,15 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
         open={pickerOpen}
         onOpenChange={setPickerOpen}
         onSelect={add}
+      />
+      <CustomizationDialog
+        panel={panel}
+        config={draft.config}
+        question={selected}
+        questions={draft.questions}
+        onConfig={(config) => dispatch({ type: "config", config })}
+        onRules={(rules) => update({ rules })}
+        onClose={() => setPanel(null)}
       />
       {preview && (
         <FormPreview

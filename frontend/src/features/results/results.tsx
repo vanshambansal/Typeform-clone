@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { toast } from "sonner";
 import { EmptyState, ErrorState, LoadingState } from "@/components/brand";
 import { FormHeader } from "@/components/form-header";
 import { Button } from "@/components/ui/button";
@@ -18,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { ResponseTable } from "./response-table";
 import { ResponseDetail } from "./response-detail";
 import { SummaryCards } from "./summary-cards";
+import { PartialResponses } from "./partial-responses";
 import "./results.css";
 
 export function Results({ id }: { id: string }) {
@@ -33,11 +33,20 @@ export function Results({ id }: { id: string }) {
     staleTime: 0,
   });
   const [selectedVersion, setSelectedVersion] = useState<string | null>(null);
-  const [tab, setTab] = useState<"responses" | "summary">("responses");
+  const [tab, setTab] = useState<"responses" | "summary" | "partials">(
+    "responses",
+  );
+  const [selectedPartial, setSelectedPartial] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [selectedResponse, setSelectedResponse] = useState<string | null>(null);
   const versionId = selectedVersion ?? versions.data?.items[0]?.id ?? "";
   const available = Boolean(versions.data?.items.length);
+  const activity = useQuery({
+    queryKey: ["activity", id, versionId, page],
+    queryFn: () => api.activity(id, versionId, page),
+    enabled: available,
+    staleTime: 0,
+  });
   const responses = useQuery({
     queryKey: ["responses", id, versionId, page],
     queryFn: () => api.responses(id, versionId, page),
@@ -51,7 +60,7 @@ export function Results({ id }: { id: string }) {
     staleTime: 0,
   });
   function refresh() {
-    for (const key of ["draft", "versions", "responses", "summary"])
+    for (const key of ["draft", "versions", "responses", "summary", "activity"])
       client.invalidateQueries({ queryKey: [key, id] });
   }
   if (draft.isPending || versions.isPending) return <LoadingState />;
@@ -74,7 +83,23 @@ export function Results({ id }: { id: string }) {
         </Button>
       </EmptyState>
     );
-  else if (tab === "responses") {
+  else if (tab === "partials") {
+    content = activity.isPending ? (
+      <LoadingState />
+    ) : activity.error ? (
+      <ErrorState
+        message={activity.error.message}
+        retry={() => activity.refetch()}
+      />
+    ) : activity.data ? (
+      <PartialResponses
+        data={activity.data}
+        page={page}
+        onPage={setPage}
+        onSelect={setSelectedPartial}
+      />
+    ) : null;
+  } else if (tab === "responses") {
     if (responses.isPending) content = <LoadingState />;
     else if (responses.error)
       content = (
@@ -147,10 +172,16 @@ export function Results({ id }: { id: string }) {
             </strong>
           </div>
           <div>
-            <span>Published versions</span>
+            <span>Completion rate</span>
             <strong>
-              {versions.data.items.length}
-              <small>Past responses stay available</small>
+              {activity.data?.completion_rate == null
+                ? "—"
+                : `${activity.data.completion_rate}%`}
+              <small>
+                {activity.data?.completed_count ?? 0} completed /{" "}
+                {activity.data?.started_count ?? 0} tracked starts in this
+                filter
+              </small>
             </strong>
           </div>
           <div>
@@ -172,6 +203,15 @@ export function Results({ id }: { id: string }) {
         </div>
         <div className="results-toolbar">
           <div className="results-tabs">
+            <button
+              className={cn(tab === "partials" && "is-active")}
+              onClick={() => {
+                setTab("partials");
+                setPage(1);
+              }}
+            >
+              Partial responses
+            </button>
             <button
               className={cn(tab === "responses" && "is-active")}
               onClick={() => setTab("responses")}
@@ -212,9 +252,13 @@ export function Results({ id }: { id: string }) {
             </label>
             <button
               className="export-placeholder"
-              onClick={() =>
-                toast.info("CSV export is planned for a later release")
+              disabled={!versionId}
+              title={
+                versionId
+                  ? "Download all responses for this version"
+                  : "Select a version to export"
               }
+              onClick={() => window.location.assign(api.csvUrl(id, versionId))}
             >
               <Download size={15} /> Export
             </button>
@@ -226,6 +270,12 @@ export function Results({ id }: { id: string }) {
         id={id}
         submissionId={selectedResponse}
         onClose={() => setSelectedResponse(null)}
+      />
+      <ResponseDetail
+        id={id}
+        submissionId={selectedPartial}
+        partial
+        onClose={() => setSelectedPartial(null)}
       />
     </div>
   );

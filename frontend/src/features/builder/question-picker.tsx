@@ -17,7 +17,7 @@ const groups: { label: string; types: QuestionType[] }[] = [
   { label: "Choice", types: ["multiple_choice", "dropdown", "yes_no"] },
   { label: "Rating & ranking", types: ["rating"] },
   { label: "Text", types: ["short_text", "long_text"] },
-  { label: "Other", types: ["number"] },
+  { label: "Other", types: ["number", "file_upload"] },
 ];
 
 export function QuestionPicker({
@@ -87,9 +87,6 @@ export function QuestionPicker({
             {!search && (
               <section className="picker-coming">
                 <h3>More possibilities</h3>
-                <span>
-                  File upload <small>Coming soon</small>
-                </span>
                 <span>
                   Payment <small>Coming soon</small>
                 </span>

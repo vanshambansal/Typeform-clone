@@ -48,6 +48,7 @@ interface RowProps {
   onMove: (delta: number) => void;
   first: boolean;
   last: boolean;
+  atLimit: boolean;
 }
 
 function QuestionRow({
@@ -62,6 +63,7 @@ function QuestionRow({
   onMove,
   first,
   last,
+  atLimit,
 }: RowProps) {
   const {
     setNodeRef,
@@ -114,7 +116,7 @@ function QuestionRow({
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuItem onClick={onDuplicate}>
+          <DropdownMenuItem disabled={atLimit} onClick={onDuplicate}>
             <Copy /> Duplicate
           </DropdownMenuItem>
           <DropdownMenuItem disabled={first} onClick={() => onMove(-1)}>
@@ -190,6 +192,7 @@ export function QuestionList({
                 disabled={disabled}
                 first={index === 0}
                 last={index === questions.length - 1}
+                atLimit={questions.length >= 100}
                 onSelect={() => onSelect(question.id)}
                 onDuplicate={() => onDuplicate(question)}
                 onDelete={() => onDelete(question)}

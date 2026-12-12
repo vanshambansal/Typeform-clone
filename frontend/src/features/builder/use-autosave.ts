@@ -3,6 +3,30 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api } from "@/lib/api";
 import type { DraftResponse, FormDefinition } from "@/lib/forms";
+import { defaultConfig } from "@/lib/forms";
+
+function serialize(draft: FormDefinition): string {
+  // Optional defaults and object-key order are not edits. Compare canonical
+  // JSON so server-added defaults cannot cause an endless save loop.
+  return JSON.stringify(
+    {
+      ...draft,
+      config: draft.config ?? defaultConfig,
+      questions: draft.questions.map((question) => ({
+        ...question,
+        rules: question.rules ?? [],
+      })),
+    },
+    (_key, value) =>
+      value && typeof value === "object" && !Array.isArray(value)
+        ? Object.fromEntries(
+            Object.keys(value)
+              .sort()
+              .map((key) => [key, value[key]]),
+          )
+        : value,
+  );
+}
 
 export function useAutosave(
   id: string,
@@ -10,18 +34,16 @@ export function useAutosave(
   initial: DraftResponse,
   onSaved: (result: DraftResponse) => void,
 ) {
-  const [savedJson, setSavedJson] = useState(() =>
-    JSON.stringify(initial.draft),
-  );
+  const [savedJson, setSavedJson] = useState(() => serialize(initial.draft));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const latest = useRef(draft);
-  const acknowledged = useRef(JSON.stringify(initial.draft));
+  const acknowledged = useRef(serialize(initial.draft));
   const revision = useRef(initial.revision);
   const blocked = useRef<Error | null>(null);
   const inFlight = useRef<Promise<void> | null>(null);
   const mounted = useRef(true);
-  const dirty = JSON.stringify(draft) !== savedJson;
+  const dirty = serialize(draft) !== savedJson;
 
   useEffect(() => {
     mounted.current = true;
@@ -34,7 +56,7 @@ export function useAutosave(
     if (inFlight.current) return inFlight.current;
     if (blocked.current) throw blocked.current;
     const snapshot = structuredClone(latest.current);
-    const sentJson = JSON.stringify(snapshot);
+    const sentJson = serialize(snapshot);
     if (sentJson === acknowledged.current) return;
     setSaving(true);
     const operation = (async () => {
@@ -52,12 +74,11 @@ export function useAutosave(
         const remote = recoverable
           ? await api.draft(id).catch(() => null)
           : null;
-        if (!remote || JSON.stringify(remote.draft) !== sentJson)
-          throw original;
+        if (!remote || serialize(remote.draft) !== sentJson) throw original;
         response = remote;
       }
       revision.current = response.revision;
-      acknowledged.current = JSON.stringify(response.draft);
+      acknowledged.current = serialize(response.draft);
       if (mounted.current) {
         setSavedJson(acknowledged.current);
         setError(null);
@@ -84,15 +105,13 @@ export function useAutosave(
   const flush = useCallback(async () => {
     if (blocked.current) throw blocked.current;
     if (inFlight.current) await inFlight.current;
-    while (JSON.stringify(latest.current) !== acknowledged.current)
-      await saveOne();
+    while (serialize(latest.current) !== acknowledged.current) await saveOne();
     return revision.current;
   }, [saveOne]);
 
   useEffect(() => {
     latest.current = draft;
-    if (JSON.stringify(draft) === acknowledged.current || blocked.current)
-      return;
+    if (serialize(draft) === acknowledged.current || blocked.current) return;
     const timer = setTimeout(() => {
       void flush().catch(() => {});
     }, 600);

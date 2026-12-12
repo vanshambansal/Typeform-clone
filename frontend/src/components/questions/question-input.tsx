@@ -11,22 +11,18 @@ import {
 } from "@/components/ui/select";
 import type { AnswerValue, Question } from "@/lib/forms";
 import { cn } from "@/lib/utils";
+import { FileInput } from "./file-input";
 
 interface Props {
   question: Question;
   value: AnswerValue | undefined;
   onChange: (value: AnswerValue) => void;
   disabled?: boolean;
-  onCommit?: () => void;
+  onCommit?: (value: AnswerValue) => void;
   invalid?: boolean;
 }
 
-function NumberInput({
-  value,
-  onChange,
-  disabled,
-  invalid,
-}: Omit<Props, "question" | "onCommit">) {
+function NumberInput({ question, value, onChange, disabled, invalid }: Props) {
   const [text, setText] = useState(
     value === null || value === undefined ? "" : String(value),
   );
@@ -35,6 +31,7 @@ function NumberInput({
       data-answer-input
       aria-label="Your answer"
       aria-invalid={invalid}
+      aria-required={question.required}
       className="answer-text"
       type="number"
       step="any"
@@ -58,13 +55,16 @@ export function QuestionInput({
   onCommit,
   invalid,
 }: Props) {
+  if (question.type === "file_upload")
+    return <FileInput value={value} disabled={disabled} onChange={onChange} />;
   const select = (next: AnswerValue) => {
     onChange(next);
-    onCommit?.();
+    onCommit?.(next);
   };
   if (question.type === "number")
     return (
       <NumberInput
+        question={question}
         value={value}
         onChange={onChange}
         disabled={disabled}
@@ -77,6 +77,7 @@ export function QuestionInput({
         data-answer-input
         aria-label="Your answer"
         aria-invalid={invalid}
+        aria-required={question.required}
         autoComplete={question.type === "email" ? "email" : "off"}
         type={question.type === "email" ? "email" : "text"}
         className="answer-text"
@@ -94,6 +95,7 @@ export function QuestionInput({
           data-answer-input
           aria-label="Your answer"
           aria-invalid={invalid}
+          aria-required={question.required}
           className="answer-text answer-long"
           value={typeof value === "string" ? value : ""}
           onChange={(event) => onChange(event.target.value)}
@@ -117,6 +119,8 @@ export function QuestionInput({
         <SelectTrigger
           data-answer-input
           aria-label="Choose an answer"
+          aria-invalid={invalid}
+          aria-required={question.required}
           className="answer-dropdown"
         >
           <SelectValue placeholder="Type or select an option" />

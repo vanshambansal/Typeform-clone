@@ -1,4 +1,5 @@
 import {
+  Paperclip,
   AlignLeft,
   ChevronDown,
   Hash,
@@ -11,6 +12,7 @@ import {
 import { typeDetails, type QuestionType } from "@/lib/forms";
 
 const icons = {
+  file_upload: Paperclip,
   short_text: Type,
   long_text: AlignLeft,
   multiple_choice: List,

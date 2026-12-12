@@ -15,6 +15,7 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { AppearanceToggle } from "@/components/appearance-toggle";
 
 export function WorkspaceShell({
   search,
@@ -40,6 +41,7 @@ export function WorkspaceShell({
           <ChevronDown size={16} />
         </div>
         <div className="workspace-header-right">
+          <AppearanceToggle />
           <button onClick={() => toast.info("Integrations are coming soon")}>
             <Grid2X2 size={18} /> Integrations
           </button>

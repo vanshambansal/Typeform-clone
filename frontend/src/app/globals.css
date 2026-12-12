@@ -84,23 +84,19 @@ button:disabled {
   font-weight: 650;
 }
 .brand-mark {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  width: 21px;
-  height: 23px;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 29px;
+  height: 24px;
+  background: currentColor;
+  mask: url("/brand/typeform-mark.svg") center / contain no-repeat;
 }
-.brand-mark i {
-  width: 8px;
-  height: 21px;
-  background: #222;
-  display: block;
-  border-radius: 48% 42% 48% 40%;
-  transform: rotate(-4deg);
-}
-.brand-mark i + i {
-  height: 15px;
-  transform: rotate(6deg);
+.brand-wordmark {
+  display: inline-block;
+  width: 109px;
+  height: 25px;
+  background: currentColor;
+  mask: url("/brand/typeform-wordmark.svg") center / contain no-repeat;
 }
 .icon-button,
 .icon-link {
@@ -170,7 +166,7 @@ button:disabled {
   display: inline-block;
   width: 24px;
   height: 24px;
-  border: 2px solid #e8e6ec;
+  border: 2px solid var(--border);
   border-top-color: #4f4259;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -221,7 +217,7 @@ button:disabled {
 .text-field {
   width: 100%;
   min-height: 40px;
-  border: 1px solid #d8d5da;
+  border: 1px solid var(--border);
   border-radius: 7px;
   padding: 9px 12px;
   background: white;
@@ -248,7 +244,7 @@ button:disabled {
   justify-content: space-between;
   gap: 20px;
   padding: 0 24px;
-  background: #fff;
+  background: var(--background);
   position: relative;
   z-index: 20;
 }
@@ -274,7 +270,7 @@ button:disabled {
   background: none;
   border: 0;
   padding: 4px 0;
-  color: #655d67;
+  color: var(--muted-foreground);
   text-align: left;
 }
 .form-breadcrumb-title:disabled {
@@ -290,7 +286,7 @@ button:disabled {
 .form-nav-placeholder {
   border: 0;
   background: none;
-  color: #655d67;
+  color: var(--muted-foreground);
   text-decoration: none;
   height: 100%;
   display: flex;
@@ -299,7 +295,7 @@ button:disabled {
   padding: 0 3px;
 }
 .form-nav-link.is-active {
-  color: #3c323e;
+  color: var(--primary);
   font-weight: 550;
 }
 .form-nav-link.is-active:before {
@@ -307,7 +303,7 @@ button:disabled {
   height: 3px;
   width: 100%;
   border-radius: 3px;
-  background: #3c323e;
+  background: var(--primary);
   position: absolute;
   top: 0;
   left: 0;
@@ -383,4 +379,100 @@ button:disabled {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #211e26;
+  --foreground: #eeeaf1;
+  --primary: #ddd1e7;
+  --primary-foreground: #211e26;
+  --secondary: #2b2731;
+  --secondary-foreground: #eeeaf1;
+  --muted: #302b37;
+  --muted-foreground: #c0b7c8;
+  --accent: #403747;
+  --accent-foreground: #eeeaf1;
+  --border: #4b4253;
+  --input: #5b5065;
+  --popover: #2b2731;
+  --popover-foreground: #eeeaf1;
+}
+:root[data-theme="dark"] .organization-mark {
+  background: var(--foreground);
+}
+:root[data-theme="dark"] .icon-button,
+:root[data-theme="dark"] .icon-link,
+:root[data-theme="dark"] .text-link,
+:root[data-theme="dark"] .eyebrow,
+:root[data-theme="dark"] .workspace-intro button {
+  color: var(--muted-foreground);
+}
+:root[data-theme="dark"] .icon-button:hover,
+:root[data-theme="dark"] .icon-link:hover {
+  background: var(--accent);
+}
+:root[data-theme="dark"] .workspace-banner {
+  background: #27332f;
+  border-color: #3d5d50;
+  color: #d2e4da;
+}
+:root[data-theme="dark"] .workspace-current,
+:root[data-theme="dark"] .view-toggle,
+:root[data-theme="dark"] .outline-question.is-selected,
+:root[data-theme="dark"] .workspace-nav button.is-active {
+  background: var(--accent);
+  color: var(--foreground);
+}
+:root[data-theme="dark"] .canvas-footer-note {
+  color: #a49ba9;
+}
+:root[data-theme="dark"] .answer-dropdown {
+  color: var(--form-answer);
+}
+:root[data-theme="dark"] .workspace-nav,
+:root[data-theme="dark"] .workspace-sidebar,
+:root[data-theme="dark"] .sidebar-create,
+:root[data-theme="dark"] .sidebar-search,
+:root[data-theme="dark"] .sidebar-bottom,
+:root[data-theme="dark"] .outline-question.is-selected {
+  border-color: var(--border);
+}
+:root[data-theme="dark"] .outline-question:not(.is-selected),
+:root[data-theme="dark"] .picker-search,
+:root[data-theme="dark"] .preview-dialog,
+:root[data-theme="dark"] .responses-table th,
+:root[data-theme="dark"] .distribution-track {
+  background: var(--muted);
+}
+:root[data-theme="dark"] .outline-number,
+:root[data-theme="dark"] .outline-endings > button > span,
+:root[data-theme="dark"] .preview-toggle button[aria-pressed="true"],
+:root[data-theme="dark"] .responses-table tr:hover td,
+:root[data-theme="dark"] .sidebar-search:focus-within,
+:root[data-theme="dark"] .outline-add:hover,
+:root[data-theme="dark"] .toolbar-icon:hover,
+:root[data-theme="dark"] .picker-groups section > button:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+:root[data-theme="dark"] .settings-divider,
+:root[data-theme="dark"] .toolbar-divider {
+  background: var(--border);
+}
+:root[data-theme="dark"] .setting-row button[data-state="checked"] {
+  background: var(--primary);
+}
+:root[data-theme="dark"] .setting-row button[data-state="unchecked"] {
+  background: var(--accent);
+}
+:root[data-theme="dark"] .results-tabs > button.is-active,
+:root[data-theme="dark"] .results-filters select,
+:root[data-theme="dark"] .response-detail-content p,
+:root[data-theme="dark"] .outline-endings > button {
+  color: var(--foreground);
+}
+:root[data-theme="dark"] .results-tabs > button.is-active:after,
+:root[data-theme="dark"] .workspace-nav button.is-active:after {
+  background: var(--primary);
 }

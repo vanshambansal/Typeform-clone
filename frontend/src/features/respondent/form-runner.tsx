@@ -13,7 +13,8 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { PoweredBy } from "@/components/brand";
 import { QuestionInput } from "@/components/questions/question-input";
-import { type Answers, type FormDefinition } from "@/lib/forms";
+import { defaultConfig, type Answers, type FormDefinition } from "@/lib/forms";
+import { formTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { useRespondentFlow } from "./use-respondent-flow";
 
@@ -21,12 +22,24 @@ interface Props {
   definition: FormDefinition;
   preview?: boolean;
   onSubmit: (answers: Answers) => Promise<void>;
+  initialAnswers?: Answers;
+  onAnswersChange?: (answers: Answers) => void;
+  progressStatus?: string;
 }
 
-export function FormRunner({ definition, preview = false, onSubmit }: Props) {
+export function FormRunner({
+  definition,
+  preview = false,
+  onSubmit,
+  initialAnswers,
+  onAnswersChange,
+  progressStatus,
+}: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const {
+    progressCurrent,
+    progressTotal,
     index,
     answers,
     errors,
@@ -43,7 +56,15 @@ export function FormRunner({ definition, preview = false, onSubmit }: Props) {
     answerChanged,
     commitSelection,
     completeTransition,
-  } = useRespondentFlow(definition, onSubmit, reducedMotion ? 0 : 180);
+  } = useRespondentFlow(
+    definition,
+    onSubmit,
+    reducedMotion ? 0 : 180,
+    initialAnswers,
+  );
+  useEffect(() => {
+    onAnswersChange?.(answers);
+  }, [answers, onAnswersChange]);
   function focusAnswer() {
     requestAnimationFrame(() =>
       stage.current
@@ -64,15 +85,20 @@ export function FormRunner({ definition, preview = false, onSubmit }: Props) {
 
   if (phase === "done")
     return (
-      <div className="respondent-screen thank-you" data-testid="thank-you">
+      <div
+        style={formTheme(definition)}
+        className="respondent-screen thank-you"
+        data-testid="thank-you"
+      >
         <div className="thank-you-mark">
           <CheckCheck size={32} />
         </div>
-        <h1>Thanks for your time.</h1>
+        <h1>{definition.config?.ending.title ?? defaultConfig.ending.title}</h1>
         <p>
           {preview
             ? "This was a preview. No response was recorded."
-            : "Your response has been sent. You’ve made a difference."}
+            : (definition.config?.ending.message ??
+              defaultConfig.ending.message)}
         </p>
         {!preview && (
           <Link className="respondent-button" href="/">
@@ -93,6 +119,7 @@ export function FormRunner({ definition, preview = false, onSubmit }: Props) {
   return (
     <div
       className={cn("respondent-screen", preview && "is-preview")}
+      style={formTheme(definition)}
       onKeyDown={keyboard}
       tabIndex={-1}
     >
@@ -100,13 +127,13 @@ export function FormRunner({ definition, preview = false, onSubmit }: Props) {
         className="form-progress-track"
         role="progressbar"
         aria-label="Form progress"
-        aria-valuenow={index + 1}
+        aria-valuenow={progressCurrent}
         aria-valuemin={0}
-        aria-valuemax={definition.questions.length}
+        aria-valuemax={progressTotal}
       >
         <span
           style={{
-            width: `${((index + 1) / definition.questions.length) * 100}%`,
+            width: `${(progressCurrent / progressTotal) * 100}%`,
           }}
         />
       </div>
@@ -147,9 +174,22 @@ export function FormRunner({ definition, preview = false, onSubmit }: Props) {
               {question.required && <span className="required-star">*</span>}
             </h1>
             {question.description && (
-              <p className="question-description">{question.description}</p>
+              <p id="question-description" className="question-description">
+                {question.description}
+              </p>
             )}
-            <div className="question-answer">
+            <div
+              className="question-answer"
+              role="group"
+              aria-labelledby="question-title"
+              aria-describedby={
+                errors[question.id]
+                  ? "question-error"
+                  : question.description
+                    ? "question-description"
+                    : undefined
+              }
+            >
               <QuestionInput
                 key={question.id}
                 question={question}
@@ -157,11 +197,11 @@ export function FormRunner({ definition, preview = false, onSubmit }: Props) {
                 disabled={locked}
                 invalid={Boolean(errors[question.id])}
                 onChange={answerChanged}
-                onCommit={!last ? commitSelection : undefined}
+                onCommit={commitSelection}
               />
             </div>
             {errors[question.id] && (
-              <p className="answer-error" role="alert">
+              <p id="question-error" className="answer-error" role="alert">
                 {errors[question.id]}
               </p>
             )}
@@ -209,8 +249,13 @@ export function FormRunner({ definition, preview = false, onSubmit }: Props) {
         </AnimatePresence>
       </main>
       <footer className="respondent-footer">
+        {progressStatus && (
+          <span className="progress-save-status" role="status">
+            {progressStatus}
+          </span>
+        )}
         <span className="question-counter">
-          {index + 1} of {definition.questions.length}
+          {progressCurrent} of {progressTotal}
         </span>
         <PoweredBy />
         <div className="respondent-navigation">

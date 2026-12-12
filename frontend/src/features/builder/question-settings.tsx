@@ -23,11 +23,13 @@ export function QuestionSettings({
   onChange,
   onTypeChange,
   disabled,
+  onLogic,
 }: {
   question: Question;
   onChange: (changes: Partial<Question>) => void;
   onTypeChange: (type: QuestionType) => void;
   disabled: boolean;
+  onLogic: () => void;
 }) {
   return (
     <aside className="question-settings">
@@ -115,11 +117,9 @@ export function QuestionSettings({
         </button>
       </section>
       <section className="settings-panel">
-        <button
-          className="setting-row"
-          onClick={() => toast.info("Conditional branching is coming soon")}
-        >
-          Logic <Plus size={19} />
+        <button className="setting-row" onClick={onLogic}>
+          Logic {question.rules?.length ? `(${question.rules.length})` : ""}{" "}
+          <Plus size={19} />
         </button>
       </section>
       <section className="settings-panel settings-footnote">

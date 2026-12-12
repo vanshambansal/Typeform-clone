@@ -15,14 +15,19 @@ export function ResponseDetail({
   id,
   submissionId,
   onClose,
+  partial = false,
 }: {
   id: string;
   submissionId: string | null;
   onClose: () => void;
+  partial?: boolean;
 }) {
   const detail = useQuery({
-    queryKey: ["response", id, submissionId],
-    queryFn: () => api.response(id, submissionId!),
+    queryKey: [partial ? "partial-response" : "response", id, submissionId],
+    queryFn: () =>
+      partial
+        ? api.partialResponse(id, submissionId!)
+        : api.response(id, submissionId!),
     enabled: Boolean(submissionId),
   });
   return (
@@ -34,7 +39,11 @@ export function ResponseDetail({
     >
       <DialogContent className="response-detail">
         <DialogHeader>
-          <DialogTitle>One response. A new perspective.</DialogTitle>
+          <DialogTitle>
+            {partial
+              ? "Partial response · not submitted"
+              : "One response. A new perspective."}
+          </DialogTitle>
           <DialogDescription>
             {detail.data
               ? `${formatDate(detail.data.submitted_at)} · Version ${detail.data.version_number}`
@@ -64,6 +73,14 @@ export function ResponseDetail({
                       </span>
                     </h3>
                     <p>{displayAnswer(question, value)}</p>
+                    {question.type === "file_upload" && value && !partial && (
+                      <a
+                        className="text-link"
+                        href={api.fileUrl(id, submissionId!, question.id)}
+                      >
+                        Download attachment
+                      </a>
+                    )}
                   </section>
                 );
               })}

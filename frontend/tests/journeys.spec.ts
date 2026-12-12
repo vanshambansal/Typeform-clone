@@ -3,6 +3,80 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 const apiBase = "http://127.0.0.1:8000/api/v1";
 const ownedForms: string[] = [];
 
+test("question limit disables adding and duplicating before a save fails", async ({
+  page,
+  request,
+}) => {
+  const form = await publishedFixture(
+    request,
+    Array.from({ length: 100 }, () => "short_text"),
+  );
+  await page.goto(`/forms/${form.id}/edit`);
+  await expect(
+    page.getByRole("button", { name: "Add content", exact: true }).first(),
+  ).toBeDisabled();
+  await page
+    .getByRole("button", { name: "Options for question 1", exact: true })
+    .click();
+  await expect(
+    page.getByRole("menuitem", { name: "Duplicate", exact: true }),
+  ).toBeDisabled();
+});
+
+test("reopening a visited builder reads the latest saved title", async ({
+  page,
+  request,
+}) => {
+  const form = await publishedFixture(request, ["short_text"]);
+  await page.goto(`/forms/${form.id}/edit`);
+  await expect(
+    page.getByRole("textbox", { name: "Question text", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Back to workspace", exact: true })
+    .click();
+  await expect(page).toHaveURL("http://127.0.0.1:3000/");
+  const remote = await (
+    await request.get(`${apiBase}/forms/${form.id}/draft`)
+  ).json();
+  const renamed = await request.patch(`${apiBase}/forms/${form.id}`, {
+    data: { expected_revision: remote.revision, title: "Renamed while away" },
+  });
+  expect(renamed.status()).toBe(200);
+  await page.locator(`a[href*="${form.id}/edit"]`).first().click();
+  await expect(page.locator(".form-breadcrumb-title")).toHaveText(
+    "Renamed while away",
+  );
+});
+
+test("choice letter shortcuts select the displayed answers", async ({
+  page,
+  request,
+}) => {
+  const form = await publishedFixture(request, ["multiple_choice", "yes_no"]);
+  await page.goto(form.path);
+  const choice = page.getByRole("button", {
+    name: "A First choice",
+    exact: true,
+  });
+  await expect(choice).toBeEnabled();
+  await choice.press("b");
+  await expect(page.getByRole("heading", { name: "2. yes_no" })).toBeVisible();
+  const yes = page.getByRole("button", { name: "Y Yes", exact: true });
+  await expect(yes).toBeEnabled();
+  await yes.press("n");
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.getByTestId("thank-you")).toBeVisible();
+  const data = await (
+    await request.get(`${apiBase}/forms/${form.id}/responses`)
+  ).json();
+  expect(
+    data.items[0].answers.some(
+      (answer: { value: unknown }) => answer.value === false,
+    ),
+  ).toBe(true);
+});
+
 test.afterEach(async ({ request }) => {
   for (const id of ownedForms.splice(0))
     await request.delete(`${apiBase}/forms/${id}`);

@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Brand } from "./brand";
+import { AppearanceToggle } from "./appearance-toggle";
 
 export function FormHeader({
   id,
@@ -79,7 +80,10 @@ export function FormHeader({
           Connect
         </button>
       </nav>
-      <div className="form-header-actions">{children}</div>
+      <div className="form-header-actions">
+        <AppearanceToggle />
+        {children}
+      </div>
     </header>
   );
 }

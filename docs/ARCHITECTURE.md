@@ -35,11 +35,13 @@ UUID string identities; browser-generated draft question/option IDs, server-gene
 | Table | Principal fields and rules |
 | --- | --- |
 | forms | id, unique public_slug, created_at, updated_at |
-| form_versions | id, form_id, kind, version_number, content_revision, title, is_active, created_at, published_at; partial indexes enforce one draft/one active publication; active implies published; published number/revision unique per form |
-| questions | id, form_version_id, position, type, title, description, required, settings_json; supported type and unique nonnegative position per version |
+| form_versions | id, form_id, kind, version_number, content_revision, title, config_json, is_active, created_at, published_at; partial indexes enforce one draft/one active publication; active implies published; published number/revision unique per form |
+| questions | id, form_version_id, position, type, title, description, required, settings_json, rules_json; supported type and unique nonnegative position per version |
 | question_options | id, question_id, position, label; unique nonnegative position per question |
 | submissions | id, form_version_id, request_key, submitted_at; unique version/request_key |
-| answers | submission_id, question_id, form_version_id, text_value, number_value, boolean_value, selected_option_id; primary key submission/question; exactly one value field present |
+| answers | submission_id, question_id, form_version_id, text_value, number_value, boolean_value, selected_option_id, file_value; primary key submission/question; exactly one value field present |
+| attachments | submission_id, question_id, content; composite primary key and cascading FK to answer; binary bytes |
+| response_sessions | id, form_version_id, answers_json, started_at, updated_at, completed_submission_id; published-version FK; nullable unique completion FK |
 
 Composite foreign keys pair answer version with submission/question and selected option with question, with matching unique parent keys. Historical references restrict accidental definition deletion. Whole-form deletion explicitly removes responses before definitions. Enable foreign keys per connection. Short writes reserve the writer before eligibility/revision checks, with bounded lock wait. Use rollback journal initially. SQLite is outside Git and replaceable releases. Alembic owns migrations.
 
@@ -49,7 +51,7 @@ Bonus extension: `form_versions.config_json` stores validated theme/ending setti
 
 `answers.file_value` stores upload metadata, counted by the exactly-one-value constraint. `attachments` holds bytes with a composite cascading FK to its answer. At most three upload questions per form, each accepting a single PDF/PNG/JPEG up to 2 MB with filename, extension, declared-type and signature checks. Files commit with the full response, download as attachments with no-sniff headers, and cascade on form deletion. Temporary partial-session payloads can contain encoded file data; completion clears it. SQLite remains the only persistent store.
 
-Migration 0003 rebuilds the question/answer constraints without dropping data. Only the migration connection disables FK enforcement for the rebuild; it checks all foreign keys before returning to normal enforcement. A local pre-migration backup was created; fresh-upgrade/downgrade checks pass.
+Migration 0003 rebuilds the question/answer constraints without dropping data. Only the migration connection disables FK enforcement for the rebuild; it checks all foreign keys before returning to normal enforcement. A local pre-migration backup was created; fresh upgrade/downgrade and populated historical-answer upgrade checks pass. Downgrade refuses to remove file support while file questions exist.
 
 ## State, autosave and previews
 
@@ -58,6 +60,8 @@ TanStack Query owns server requests/cache. Builder reducer owns editable content
 Save the full ordered draft after about 600ms inactivity. Preserve IDs, reject foreign IDs, synchronise rows transactionally. Reorder through unused temporary positions before final positions. Incomplete prompts/options can be saved; publication requires complete definitions. Increment revisions for actual changes and reject outdated saves.
 
 Refetches cannot overwrite dirty local state. Late acknowledgements cannot clear newer edits. Failed saves retain contents; after ambiguous failures, read back and recover matching sent contents or surface a conflict. Publish/duplicate/navigation flush saves first; failure stops the action. Publish temporarily prevents editing. Unload warning is best effort, not offline persistence.
+
+The editor has its own query key and fetches fresh on entry; background metadata updates cannot replace mounted edits. Autosave compares canonical defaults and key order to the acknowledged definition. Workspace mutations refresh server metadata separately. Partial saves use a separate serial, debounced hook; their failure does not block final submission.
 
 Full preview captures current editor contents and runs the respondent presentation with simulated submit. Mobile preview constrains viewport; verify a real narrow viewport separately.
 
@@ -76,12 +80,18 @@ Prefix `/api/v1`; configured frontend CORS origins, no credentials. Wire fields 
 | GET | /forms/{id}/versions | Published metadata/counts |
 | GET | /public/forms/{slug} | Active definition |
 | POST | /public/forms/{slug}/responses | Validate/store submission |
+| POST | /public/forms/{slug}/sessions | Save valid partial answers against a pinned version/session |
+| GET | /public/forms/{slug}/sessions/{session_id} | Load progress using opaque session ID |
 | GET | /forms/{id}/responses | Paginated, optional version filter |
 | GET | /forms/{id}/responses/{submission_id} | Historical definition/answers |
 | GET | /forms/{id}/summary | Specified version summary |
+| GET | /forms/{id}/export.csv | Download all responses for a specified version |
+| GET | /forms/{id}/activity | Tracked counts and paginated partial sessions, optional version filter |
+| GET | /forms/{id}/partials/{session_id} | Historical definition and valid partial answers |
+| GET | /forms/{id}/responses/{submission_id}/files/{question_id} | Download stored attachment |
 | GET | /health | Service/database readiness |
 
-Save: `{expected_revision,draft:{title,questions:[{id,type,title,description,required,settings,options:[{id,label}]}]}}`. Arrays determine positions. Rename includes expected_revision/title; publish/duplicate expected_revision. Submit: `{version_id,request_key,answers:[{question_id,value}]}`. Server derives types/rules from stored definitions.
+Save: `{expected_revision,draft:{title,config,questions:[{id,type,title,description,required,settings,options:[{id,label}],rules:[{value,target}]}]}}`. Arrays determine positions. Config contains validated `theme` and `ending` objects; omitted config/rules use defaults. Rename includes expected_revision/title; publish/duplicate expected_revision. Submit: `{version_id,request_key,session_id?,answers:[{question_id,value}]}`. Partial save uses `{version_id,session_id,answers}`. Server derives types/rules from stored definitions. File values include `name`, `content_type` and base64 `data`; completed answer reads expose metadata, not bytes.
 
 Draft response includes acknowledged revision, canonical draft and publication metadata. Publication returns version/public path. Lists use items/total/page/page_size. Version-filtered response lists include definition. Errors: `{error:{code,message,field_errors,current_revision?}}`, including question/field identifiers. Statuses: 201 create, 200 read/replay, 204 delete, 404 absent/unavailable, 409 revision/state/key conflict, 422 validation, 503 contention, generic 500 otherwise.
 
@@ -89,9 +99,11 @@ Draft response includes acknowledged revision, canonical draft and publication m
 
 Edit -> reducer -> live preview -> autosave -> router/schema -> transaction -> revision acknowledgement. Publish -> flush -> check revision/readiness -> copy/reuse definition -> activate -> public path. Repeating publication for the same revision reuses its snapshot, including reactivation.
 
-Public entry fetches fresh once and pins its definition. Answers keyed by question ID survive backwards navigation. Submit uses client validation, then stored server rules and one transaction. Same key/normalised answers returns its committed receipt even after closure; changed answers conflict. Ambiguous requests keep the key/payload frozen until resolved. Thank-you follows persistence only. Refresh restarts; no partial response rows.
+Public entry fetches fresh once and pins its definition. Answers keyed by question ID survive backwards navigation. Forward branch changes prune off-path answers; both client and server compute the path and validate its required questions only. Submit uses client validation, then stored server rules and one transaction. Same key/normalised answers returns its committed receipt even after closure; changed answers conflict. Ambiguous requests keep the key/payload frozen until resolved. Thank-you follows persistence only.
 
-Short/long text and email store text; finite number/rating numeric; yes/no boolean; single-choice/dropdown option ID. False/zero are valid; omitted optional questions have no row. Rating defaults to five and supports 3-10 steps. Long-text Enter is newline, Ctrl/Cmd+Enter advances; ordinary Enter advances; arrows respect controls/composition. Selection may advance after feedback; final submission is explicit. Respect focus/reduced motion.
+An opaque ID in tab-scoped session storage permits restoring acknowledged valid partial answers on refresh for the same published version. A new version starts a new session. Progress saves debounce for 650ms; refresh before acknowledgement may lose recent edits. Final submission atomically marks the session completed and clears its partial payload. Loading a completed session starts a fresh response. No offline or cross-device resume is promised.
+
+Short/long text and email store text; finite number/rating numeric; yes/no boolean; single-choice/dropdown option ID; file uploads metadata plus attachment bytes. False/zero are valid; omitted optional questions have no row. Rating defaults to five and supports 3-10 steps. Long-text Enter is newline, Ctrl/Cmd+Enter advances; ordinary Enter advances; arrows and visible choice-letter shortcuts respect controls/composition/modifiers. Selection may advance after feedback; final submission is explicit. Respect focus/reduced motion.
 
 Results default to latest-version question columns; All versions shows metadata. Historical definitions drive details/summary. Choice/boolean percentages use answered denominators, expose skipped counts; rating distribution/mean; numeric count/min/max/mean; empty means null. Simple CSS/SVG charts initially.
 

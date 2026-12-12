@@ -22,7 +22,7 @@ Lucide icons/custom SVG are the working icon direction; fonts must follow verifi
 ## Approved implementation plan
 
 - DEC-11: Shared demo creator/workspace without real authentication/isolation. All mandatory features plus search, question duplication and desktop/mobile preview. The initial bonus deferral was superseded by the user's explicit request to implement every bounded bonus.
-- DEC-12: Six relational tables with mutable drafts, immutable publications and version-specific responses, with database-enforced relationship coherence instead of published JSON documents.
+- DEC-12: Initially six relational tables with mutable drafts, immutable publications and version-specific responses, with database-enforced relationship coherence instead of published JSON documents. DEC-21/22 extend this to eight tables for partial sessions and attachments.
 - DEC-13: Full-draft autosave preserves IDs, checks revisions and retains dirty local state. Publication is explicit, transactional and repeatable per saved revision.
 - DEC-14: Respondents pin their opened version. Request keys protect retries. Unpublish preserves history; confirmed form deletion removes data deliberately.
 - DEC-15: Router/schema/service/model backend, feature-based frontend, shared question presentation and isolated editor/runtime/preview state. See ARCHITECTURE for approved contracts/flows.
@@ -34,7 +34,7 @@ Hosting stays provisional by explicit user choice. Further authenticated compari
 ## Implementation refinements within the approved plan
 
 - DEC-16: Explicit SQLite BEGIN for reads and BEGIN IMMEDIATE for writes. Python's legacy driver otherwise skips real transactions for SELECT; consistent read snapshots and writer reservation protect counts, revision checks and retry handling. Tests exercise concurrent writers/retries.
-- DEC-17: Reuse the same respondent presentation for full preview; each preview captures an isolated draft snapshot and simulates submission. No preview endpoint or partial response rows.
+- DEC-17: Reuse the same respondent presentation for full preview; each preview captures an isolated draft snapshot and simulates submission. Preview has no endpoint and creates neither partial sessions nor completed responses.
 - DEC-18: Bundle openly licensed Inter locally for form content; creator UI uses the measured system-font stack. No proprietary font copying or build-time font download.
 - DEC-19: Keep the compatible legacy dnd-kit core/sortable/utilities family together. Do not mix its APIs with the newer dnd-kit package family.
 - DEC-20: Browser link save guards run in capture phase before route navigation; unresolved saves stop the action and keep local edits available. Browser back/unload protection remains best effort.

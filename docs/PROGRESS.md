@@ -18,17 +18,17 @@ Scope/limits are in REQUIREMENTS and README; database/API/state flow in ARCHITEC
 
 - 52 backend tests passed: constraints, transactions/concurrent writes, all answer types, branching, history, retries, partial sessions, attachments, CSV, idempotent seeding and populated migration preservation.
 - 16 browser journeys passed against a production build: creator-to-results, all required types, autosave/conflicts/recovery, preview isolation, keyboard reorder/shortcuts, question limit, mobile/back navigation and all six bonuses.
-- TypeScript, ESLint, Prettier, Ruff and production build passed. A final dark-border/file-reselection refinement is being rechecked before the frontend milestone commit.
+- TypeScript, ESLint, Prettier, Ruff and production build passed. The final attachment remove/reselection, appearance and mobile checks passed; creator dark-mode headers, outlines and results were also visually reviewed.
 - CI is configured but has not run remotely. Browser checks use local Chrome; mobile tests emulate a viewport. No deployed or exact-pixel verification is claimed.
 - Upstream Starlette emits an HTTPX test-adapter deprecation warning; tests pass. No dependency upgrade was introduced just to hide it.
 
-Migrations 0002/0003 were applied locally with a pre-migration database backup; existing user-edited demo forms/responses were preserved. Fresh seed defaults are two published forms/13 responses; current local demo data may differ and must not be reset to match fixtures.
+Migrations 0002/0003 were applied locally with a pre-migration database backup; existing user-edited demo forms/responses were preserved. A backend restart verified readiness and retained both local demo forms with 15 responses. Fresh seed defaults are two published forms/13 responses; do not reset local data to match fixtures.
 
 ## Work and next steps
 
-Backend bonus persistence is committed in `31986bb` (versioned customization/branching/CSV) and `1bfd4cf` (sessions/attachments). Final validation fixes, frontend integrations, regression journeys and related documentation are being grouped into meaningful verified commits. Routine documentation is not committed separately.
+Backend milestones: `31986bb` (versioned customization/branching/CSV), `1bfd4cf` (sessions/attachments), and `6fba894` (incomplete-draft validation, malformed uploads and populated migration safety). The frontend milestone groups bonus integrations, correctness repairs, reference-based styling, regression journeys and related documentation. Routine documentation is not committed separately.
 
-Local review uses frontend `http://127.0.0.1:3000` and backend `http://127.0.0.1:8000`; processes may need restarting in a new session. Use README commands. Next: finish local release checks/commits, walk through the implementation with the developer, then arrange repository/hosting only when requested.
+Local review uses the production frontend at `http://127.0.0.1:3000` and backend at `http://127.0.0.1:8000`; processes may need restarting in a new session. Use README commands. Next: review the application with the developer and walk through edit -> autosave -> publish -> respond -> results; arrange repository/hosting only when requested.
 
 ## Reference-account incident and access
 

@@ -1,17 +1,19 @@
 # Typeform clone
 
-A full-stack assignment recreating Typeform?s creator-to-response journey with Next.js/TypeScript, FastAPI and native SQLite. Original application code; customised shadcn/Radix controls and reference-informed layouts.
+A full-stack assignment recreating Typeform's creator-to-response journey with Next.js/TypeScript, FastAPI and native SQLite. Original application code; customised shadcn/Radix controls and reference-informed layouts.
 
 **Local implementation is functional and verified.** Public GitHub and deployed demo links are pending; no hosted deployment or exact pixel match is claimed.
 
 ## Features
 
 - Shared creator workspace with search, list/grid views, create, rename, duplicate and confirmed deletion.
-- Eight question types: short/long text, email, number, multiple choice, dropdown, yes/no and rating. Required/help text, inline editing, duplication and pointer/keyboard drag reordering.
+- Nine question types: short/long text, email, number, multiple choice, dropdown, yes/no, rating and file upload. Required/help text, inline editing, duplication and pointer/keyboard drag reordering.
 - Serialised autosave with revision checks, failure recovery and retained local edits; live canvas and disposable desktop/mobile respondent preview.
 - Explicit publication, immutable versions, stable share links and closing/reopening without losing responses.
 - Full-screen animated respondent flow with keyboard navigation, backwards answer preservation, progress, client/server validation and retry-safe submission.
 - Response tables, historical response details and version-specific choice/rating/numeric summaries.
+- All six assignment bonuses: forward-only choice branching, versioned colors/fonts/background, version-specific CSV export, partial responses and tracked completion rate, capped file attachments, and persistent creator dark mode.
+- Custom thank-you screens, valid-answer resume after refresh in the same tab, and remembered workspace list/grid preference.
 - Explicit, idempotent seed: two published mixed-question forms with 13 sample responses.
 
 ## Run locally
@@ -84,14 +86,14 @@ The browser calls FastAPI directly; Next.js has no duplicate business API. For a
 
 Follow these paths to understand the implementation:
 
-1. **Edit:** `builder.tsx` ? reducer ? `use-autosave.ts` ? `lib/api.ts` ? forms router/service ? draft rows/revision. Later acknowledgements cannot replace newer local edits.
-2. **Publish:** flush saves ? expected revision + readiness checks ? fresh immutable question/option copies ? activate version ? stable public URL.
-3. **Answer:** `public-form.tsx` pins its fetched definition ? `form-runner.tsx` + `use-respondent-flow.ts` preserve answers ? server validates stored rules ? one submission transaction. Retry keys recover committed receipts.
-4. **Results:** version filter ? results API ? historical definition/typed answers ? response table, detail and summaries. Draft changes do not rewrite history.
+1. **Edit:** `builder.tsx` -> reducer -> `use-autosave.ts` -> `lib/api.ts` -> forms router/service -> draft rows/revision. Later acknowledgements cannot replace newer local edits. Editor re-entry fetches fresh data without replacing mounted edits.
+2. **Publish:** flush saves -> expected revision + readiness checks -> fresh immutable question/option copies, theme/ending and remapped rules -> activate version -> stable public URL.
+3. **Answer:** `public-form.tsx` pins its fetched definition -> `form-runner.tsx` + `use-respondent-flow.ts` preserve answers and compute branches -> server validates stored rules -> one submission/attachment transaction. Retry keys recover committed receipts. `use-progress-save.ts` separately saves valid partial answers to an opaque session.
+4. **Results:** version filter -> results API -> historical definition/typed answers -> table, detail, summaries and CSV. Activity endpoints provide tracked completion counts and partial details. Draft changes do not rewrite history.
 
-Database: `forms` ? `form_versions` ? `questions` ? `question_options`; published versions ? `submissions` ? `answers`. Partial unique indexes enforce one draft/active publication. Composite foreign keys prevent answers or choices from belonging to the wrong version/question. Exactly one typed answer value is stored. See [full schema, contracts and flows](docs/ARCHITECTURE.md).
+Eight tables: `forms` -> `form_versions` -> `questions` -> `question_options`; published versions -> `submissions` -> `answers` -> `attachments`, plus `response_sessions` for partial progress. Partial unique indexes enforce one draft/active publication. Composite foreign keys prevent answers or choices from belonging to the wrong version/question. Exactly one typed answer value is stored. See [full schema, contracts and flows](docs/ARCHITECTURE.md).
 
-API prefix `/api/v1`: form CRUD/search; draft GET/PUT; duplicate/publish/unpublish; published versions; public definition/submission; paginated results/detail/summary. Writes use expected revisions where applicable. Errors use `{error:{code,message,field_errors,current_revision?}}`. The interactive API docs show request schemas; the architecture document specifies response envelopes.
+API prefix `/api/v1`: form CRUD/search; draft GET/PUT; duplicate/publish/unpublish; published versions; public definition/submission/progress; paginated results/detail/summary/partials; activity counts; CSV and attachment downloads. Writes use expected revisions where applicable. Errors use `{error:{code,message,field_errors,current_revision?}}`. The interactive API docs show request schemas; the architecture document specifies response envelopes.
 
 ## Verification
 
@@ -115,18 +117,22 @@ npm run test:e2e
 
 Browser tests use installed Google Chrome locally. They start local servers when needed, use an isolated `backend/data/e2e.db` when starting their own backend, and reuse already-running servers otherwise. Only test-created forms are deleted. CI uses Playwright Chromium. The [GitHub workflow](.github/workflows/verify.yml) installs it and runs these checks; remote CI has not run yet.
 
-Verified: **40 backend tests**, **8 browser journeys**, type/lint/format and production build. Tests cover constraints/migrations, all types, invalid submissions, history, closing/reopening, concurrent revisions/retries, duplication/deletion, summary denominators, seed idempotency, autosave recovery, preview isolation, keyboard reordering and mobile navigation. See [current handoff](docs/PROGRESS.md) for exact limitations. Starlette currently emits a deprecation warning for its HTTPX test adapter; tests pass.
+Verified: **52 backend tests**, **16 browser journeys**, type/lint/format and production build. Tests cover constraints and populated migrations, all types, invalid submissions, history, closing/reopening, concurrent revisions/retries, duplication/deletion, summaries, seed idempotency, autosave recovery, preview isolation, keyboard reordering/choice shortcuts, mobile navigation, branches, themes/endings, CSV, partial resume/completion, file download and creator preferences. See [current handoff](docs/PROGRESS.md) for exact limitations. Starlette currently emits a deprecation warning for its HTTPX test adapter; tests pass.
 
 ## Assumptions and deliberate limits
 
 - The approved creator is one shared demo workspace without login or data isolation. Everyone can edit/delete forms and view results; use synthetic demonstration data.
 - Old respondents may finish their loaded published version while the form remains open. Closing blocks fresh loads/new submissions, while a retry can retrieve an already-committed receipt.
-- Autosave protection lasts while the editor is mounted. In-app navigation flushes first; browser unload warnings are best effort. No offline drafts, respondent resume or partial submissions.
-- Themes/thank-you customisation, branching, integrations, collaboration, file uploads/payments and CSV export are placeholders/deferred features.
-- Reference-measured workspace/builder styling is implemented; remaining screens and motion timing need further comparison. See [visual evidence](docs/DESIGN_SYSTEM.md).
+- Autosave protection lasts while the editor is mounted. In-app navigation flushes first; browser unload warnings are best effort. No offline drafts.
+- Partial resume restores acknowledged valid answers in the same tab/browser session. Invalid/incomplete fields and edits made before the debounce/save completes are not guaranteed to survive refresh. There is no cross-device resume or offline queue.
+- A tracked start is a partial-answer save or final submission, not a page view. Completion rate excludes legacy responses without tracked sessions. Preview creates neither sessions nor responses.
+- Branching supports equality rules on yes/no, multiple choice and dropdown, jumping forward or to the ending. Publication rejects broken/backward targets; moving a target may require adjusting its rule.
+- Uploads accept one PDF/PNG/JPEG per question, 2 MB each, with at most three upload questions per form. Bytes persist in SQLite; downloads are attachments. Signature checks are basic type checks, not malware scanning. There is no object-storage service.
+- Themes use validated colors, three font choices and solid backgrounds. Integrations, collaboration, payments, multi-workspaces and embed widgets remain explicit Coming Soon controls outside the required scope.
+- Workspace, builder, theme/preview and sharing references were directly inspected; results layout and exact motion timing remain partly inferred. Creator dark mode is our bounded enhancement. See [visual evidence](docs/DESIGN_SYSTEM.md); exact pixel identity is not claimed.
 
 ## Documentation and attribution
 
-[Requirements](docs/REQUIREMENTS.md) ? [Architecture](docs/ARCHITECTURE.md) ? [Design system](docs/DESIGN_SYSTEM.md) ? [Decisions](docs/DECISIONS.md) ? [Progress](docs/PROGRESS.md) ? [Agent instructions](AGENTS.md).
+[Requirements](docs/REQUIREMENTS.md) | [Architecture](docs/ARCHITECTURE.md) | [Design system](docs/DESIGN_SYSTEM.md) | [Decisions](docs/DECISIONS.md) | [Progress](docs/PROGRESS.md) | [Agent instructions](AGENTS.md).
 
-Inter is distributed under its [SIL Open Font License](frontend/public/fonts/OFL.txt), sourced from the [Google Fonts Inter directory](https://github.com/google/fonts/tree/main/ofl/inter). UI primitives/components originate from the [shadcn/ui](https://github.com/shadcn-ui/ui) and [Radix](https://github.com/radix-ui/primitives) projects (MIT); icons use [Lucide](https://github.com/lucide-icons/lucide) (ISC). Typeform?s website, app and official help informed product research; this educational clone is not affiliated with Typeform.
+Inter is distributed under its [SIL Open Font License](frontend/public/fonts/OFL.txt), sourced from the [Google Fonts Inter directory](https://github.com/google/fonts/tree/main/ofl/inter). UI primitives/components originate from the [shadcn/ui](https://github.com/shadcn-ui/ui) and [Radix](https://github.com/radix-ui/primitives) projects (MIT); icons use [Lucide](https://github.com/lucide-icons/lucide) (ISC). Brand SVG artwork in `frontend/public/brand/` and the derived favicon reference the [official Typeform homepage](https://www.typeform.com/), inspected 2026-12-12, for this educational assignment. Typeform owns its brand; no open-source license for that artwork is asserted. This clone is not affiliated with Typeform.

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ApiError } from "@/lib/api";
+import { nextQuestionIndex, questionPath } from "@/lib/branching";
 import {
   validateAnswer,
   type Answers,
@@ -13,9 +14,10 @@ export function useRespondentFlow(
   definition: FormDefinition,
   onSubmit: (answers: Answers) => Promise<void>,
   selectionDelay: number,
+  initialAnswers: Answers = {},
 ) {
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Answers>({});
+  const [answers, setAnswers] = useState<Answers>(initialAnswers);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [direction, setDirection] = useState(1);
   const [phase, setPhase] = useState<
@@ -25,7 +27,10 @@ export function useRespondentFlow(
   const [transitioning, setTransitioning] = useState(false);
   const pendingAdvance = useRef<ReturnType<typeof setTimeout> | null>(null);
   const question = definition.questions[index];
-  const last = index === definition.questions.length - 1;
+  const path = questionPath(definition, answers);
+  const last =
+    nextQuestionIndex(definition, index, answers) >=
+    definition.questions.length;
   const locked = phase !== "answering" || transitioning;
 
   useEffect(
@@ -36,7 +41,19 @@ export function useRespondentFlow(
   );
 
   function navigate(next: number) {
-    if (locked || next < 0 || next >= definition.questions.length) return;
+    next =
+      next > index
+        ? nextQuestionIndex(definition, index, answers)
+        : definition.questions.indexOf(
+            path[Math.max(0, path.indexOf(question) - 1)],
+          );
+    if (
+      locked ||
+      next === index ||
+      next < 0 ||
+      next >= definition.questions.length
+    )
+      return;
     if (next > index) {
       const error = validateAnswer(question, answers[question.id]);
       if (error) {
@@ -51,19 +68,31 @@ export function useRespondentFlow(
   }
 
   function answerChanged(value: AnswerValue) {
-    setAnswers((current) => ({ ...current, [question.id]: value }));
+    setAnswers((current) => {
+      const updated = { ...current, [question.id]: value };
+      const visited = new Set(
+        questionPath(definition, updated).map((item) => item.id),
+      );
+      return Object.fromEntries(
+        Object.entries(updated).filter(([id]) => visited.has(id)),
+      );
+    });
     setErrors((current) => ({ ...current, [question.id]: "" }));
   }
 
-  function commitSelection() {
-    if (locked || last) return;
+  function commitSelection(value?: AnswerValue) {
+    const next = nextQuestionIndex(definition, index, {
+      ...answers,
+      ...(value !== undefined ? { [question.id]: value } : {}),
+    });
+    if (locked || next >= definition.questions.length) return;
     if (pendingAdvance.current) clearTimeout(pendingAdvance.current);
     // Lock immediately so a quick OK/arrow press cannot skip a second question
     // while the selection-feedback delay is still running.
     setTransitioning(true);
     pendingAdvance.current = setTimeout(() => {
       setDirection(1);
-      setIndex((current) => current + 1);
+      setIndex(next);
       pendingAdvance.current = null;
     }, selectionDelay);
   }
@@ -71,7 +100,7 @@ export function useRespondentFlow(
   async function submit() {
     if (phase === "submitting" || phase === "done" || transitioning) return;
     const invalid: Record<string, string> = {};
-    for (const item of definition.questions) {
+    for (const item of path) {
       const error = validateAnswer(item, answers[item.id]);
       if (error) invalid[item.id] = error;
     }
@@ -83,7 +112,12 @@ export function useRespondentFlow(
     setPhase("submitting");
     setSubmitError("");
     try {
-      await onSubmit(answers);
+      const ids = new Set(path.map((item) => item.id));
+      await onSubmit(
+        Object.fromEntries(
+          Object.entries(answers).filter(([id]) => ids.has(id)),
+        ),
+      );
       setPhase("done");
     } catch (error) {
       const apiError = error instanceof ApiError ? error : null;
@@ -117,6 +151,25 @@ export function useRespondentFlow(
     const target = event.target as HTMLElement;
     if (target.closest('[role="combobox"], [role="listbox"], [role="option"]'))
       return;
+    if (
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      !["INPUT", "TEXTAREA"].includes(target.tagName)
+    ) {
+      const key = event.key.toLowerCase();
+      let selection: AnswerValue | undefined;
+      if (question.type === "yes_no" && ["y", "n"].includes(key))
+        selection = key === "y";
+      if (question.type === "multiple_choice" && /^[a-z]$/.test(key))
+        selection = question.options[key.charCodeAt(0) - 97]?.id;
+      if (selection !== undefined) {
+        event.preventDefault();
+        answerChanged(selection);
+        commitSelection(selection);
+        return;
+      }
+    }
     if (event.key === "Enter") {
       if (target.tagName === "TEXTAREA" && !event.ctrlKey && !event.metaKey)
         return;
@@ -134,6 +187,8 @@ export function useRespondentFlow(
   }
 
   return {
+    progressCurrent: path.indexOf(question) + 1,
+    progressTotal: path.length,
     index,
     answers,
     errors,

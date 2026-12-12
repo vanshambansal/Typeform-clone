@@ -52,7 +52,9 @@ Each fact has one primary home: scope in REQUIREMENTS, approved design in ARCHIT
 
 Record significant decisions with status, reason, alternatives and consequences. Keep progress concise: completed work, next concrete task, blockers, known issues, verification and uncommitted work. Do not keep a conversation transcript.
 
-Use genuine, coherent commits such as `feat: support question reordering` or `docs: record approved publishing behaviour`. Include related tests and documentation, inspect staged changes, and avoid unrelated files, fabricated history and routine history rewriting. Committing does not itself authorise pushing, publishing or deployment.
+User clarification: commits are welcome when they represent meaningful, completed and verified features or fixes that the developer can explain during the interview. Group related tests and documentation with that milestone; keep routine documentation, handoff and agent-instruction edits uncommitted until an appropriate milestone. Do not create standalone housekeeping/documentation commits unless explicitly requested. Explain each milestone's problem, changes and verification in understandable terms.
+
+Use genuine, coherent messages such as `feat: support question reordering`. Inspect staged changes and avoid unrelated files, fabricated history and routine history rewriting. Do not rewrite existing commits without the user's explicit request. Committing does not itself authorise pushing, publishing or deployment.
 
 ## Documentation tools
 

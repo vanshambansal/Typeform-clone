@@ -9,9 +9,17 @@ export const questionTypes = [
   "number",
   "yes_no",
   "rating",
+  "file_upload",
 ] as const;
 export type QuestionType = (typeof questionTypes)[number];
-export type AnswerValue = string | number | boolean | null;
+export interface FileAnswer {
+  name: string;
+  content_type: string;
+  data?: string;
+  size?: number;
+  sha256?: string;
+}
+export type AnswerValue = string | number | boolean | FileAnswer | null;
 export type Answers = Record<string, AnswerValue>;
 
 export interface QuestionOption {
@@ -26,10 +34,37 @@ export interface Question {
   required: boolean;
   settings: { steps?: number };
   options: QuestionOption[];
+  rules?: { value: string | boolean; target: string }[];
 }
+export interface FormConfig {
+  theme: {
+    question: string;
+    answer: string;
+    button: string;
+    button_text: string;
+    background: string;
+    font: "inter" | "system" | "serif";
+  };
+  ending: { title: string; message: string };
+}
+export const defaultConfig: FormConfig = {
+  theme: {
+    question: "#2a222b",
+    answer: "#3c323e",
+    button: "#3c323e",
+    button_text: "#ffffff",
+    background: "#ffffff",
+    font: "inter",
+  },
+  ending: {
+    title: "Thanks for your time.",
+    message: "Your response has been sent. You’ve made a difference.",
+  },
+};
 export interface FormDefinition {
   title: string;
   questions: Question[];
+  config?: FormConfig;
 }
 export interface FormSummary {
   id: string;
@@ -109,6 +144,11 @@ export const typeDetails: Record<
   QuestionType,
   { label: string; description: string; color: string }
 > = {
+  file_upload: {
+    label: "File Upload",
+    description: "PDF, PNG or JPEG up to 2 MB",
+    color: "#b8e3df",
+  },
   short_text: {
     label: "Short Text",
     description: "A little space for a big idea",
@@ -158,6 +198,7 @@ export function createQuestion(type: QuestionType): Question {
     title: "",
     description: "",
     required: false,
+    rules: [],
     settings: type === "rating" ? { steps: 5 } : {},
     options: ["multiple_choice", "dropdown"].includes(type)
       ? ["Choice 1", "Choice 2"].map((label) => ({
@@ -169,12 +210,22 @@ export function createQuestion(type: QuestionType): Question {
 }
 
 export function cloneQuestion(question: Question): Question {
+  const optionIds = new Map(
+    question.options.map((option) => [option.id, crypto.randomUUID()]),
+  );
   return {
     ...structuredClone(question),
     id: crypto.randomUUID(),
     options: question.options.map((option) => ({
       ...option,
-      id: crypto.randomUUID(),
+      id: optionIds.get(option.id)!,
+    })),
+    rules: question.rules?.map((rule) => ({
+      ...rule,
+      value:
+        typeof rule.value === "string"
+          ? (optionIds.get(rule.value) ?? rule.value)
+          : rule.value,
     })),
   };
 }
@@ -198,6 +249,13 @@ export function validateAnswer(
     (typeof value === "string" && !value.trim());
   if (missing) return question.required ? "Please fill this in" : null;
   switch (question.type) {
+    case "file_upload":
+      return typeof value === "object" &&
+        value !== null &&
+        "name" in value &&
+        Boolean(value.data)
+        ? null
+        : "Choose a PDF, PNG or JPEG up to 2 MB";
     case "short_text":
     case "long_text": {
       const result = (
@@ -236,6 +294,7 @@ export function displayAnswer(
   value: AnswerValue | undefined,
 ): string {
   if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "object") return value.name;
   if (question.type === "yes_no") return value ? "Yes" : "No";
   if (question.type === "multiple_choice" || question.type === "dropdown")
     return question.options.find((option) => option.id === value)?.label ?? "—";

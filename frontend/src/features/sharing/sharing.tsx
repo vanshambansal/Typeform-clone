@@ -5,11 +5,9 @@ import {
   ArrowUpRight,
   Check,
   CheckCheck,
-  Copy,
   Globe2,
   Link as LinkIcon,
   LockKeyhole,
-  Send,
 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -86,31 +84,18 @@ export function Sharing({ id }: { id: string }) {
       </FormHeader>
       <main className="sharing-content">
         <div className="sharing-heading">
-          <span className="eyebrow">
-            <Send size={14} /> SHARE YOUR TYPEFORM
-          </span>
-          <h1>
-            Good questions deserve
-            <br />
-            to get out there.
-          </h1>
-          <p>Share a link. Start a conversation. See what you discover.</p>
+          <h1>Choose how you’d like to share your form</h1>
         </div>
         <div className="sharing-grid">
           <section className="share-card">
-            <div className="share-card-title">
-              <span className="share-link-icon">
-                <LinkIcon size={21} />
-              </span>
-              <div>
-                <h2>Share the link</h2>
-                <p>One link. A world of possibilities.</p>
-              </div>
-            </div>
-            <label className="share-link-label" htmlFor="public-link">
+            <label className="sr-only" htmlFor="public-link">
               Your form’s link
             </label>
             <div className="share-link-field">
+              <Button onClick={() => void copy()}>
+                {copied ? <Check size={16} /> : <LinkIcon size={16} />}{" "}
+                {copied ? "Copied" : "Copy link"}
+              </Button>
               <input
                 id="public-link"
                 ref={linkField}
@@ -118,11 +103,23 @@ export function Sharing({ id }: { id: string }) {
                 value={`${origin}${form.public_path}`}
                 onFocus={(event) => event.target.select()}
               />
-              <Button onClick={() => void copy()}>
-                {copied ? <Check size={16} /> : <Copy size={16} />}
-                {copied ? "Copied" : "Copy link"}
-              </Button>
             </div>
+            <div className="link-preview-label">Link preview</div>
+            <div className="share-link-preview">
+              <div className="link-preview-logo">
+                <span className="brand-mark" />
+                <span className="brand-wordmark" />
+              </div>
+              <div>
+                <strong>{form.title}</strong>
+                <p>
+                  Make every question count. Share a conversation with Typeform.
+                </p>
+                <small>{origin.replace(/^https?:\/\//, "")}</small>
+              </div>
+            </div>
+          </section>
+          <div className="publication-controls">
             <div
               className={`publication-status ${form.is_published ? "is-live" : "is-closed"}`}
             >
@@ -138,11 +135,11 @@ export function Sharing({ id }: { id: string }) {
                     : "Your form is not published"}
                 </strong>
                 <p>
-                  {form.is_published
-                    ? form.has_unpublished_changes
-                      ? "You have saved changes that haven’t been published yet."
-                      : "Anyone with the link can respond. No login needed."
-                    : "Publish when you’re ready to start collecting responses."}
+                  {form.has_unpublished_changes
+                    ? "You have saved changes that haven’t been published yet."
+                    : form.is_published
+                      ? "Anyone with the link can respond. No login needed."
+                      : "Publish when you’re ready to start collecting responses."}
                 </p>
               </div>
             </div>
@@ -168,48 +165,41 @@ export function Sharing({ id }: { id: string }) {
               <Button variant="outline" asChild>
                 <Link href={`/forms/${id}/results`}>View results</Link>
               </Button>
+              {form.is_published && (
+                <button
+                  className="close-form-link"
+                  onClick={() => setConfirmClose(true)}
+                >
+                  Close this form to new responses
+                </button>
+              )}
             </div>
-            <div className="share-tip">
-              <CheckCheck size={16} />
-              <span>
-                Edits stay in your draft until you publish. Your share link
-                always stays the same.
+          </div>
+          <h2 className="embed-heading">Embed form</h2>
+          <div className="embed-options">
+            <button
+              onClick={() => toast.info("Website embeds are coming soon")}
+            >
+              <span className="embed-illustration">
+                <span />
               </span>
-            </div>
-            {form.is_published && (
-              <button
-                className="close-form-link"
-                onClick={() => setConfirmClose(true)}
-              >
-                Close this form to new responses
-              </button>
-            )}
-          </section>
-          <aside className="share-art">
-            <div className="share-art-orbit" />
-            <div className="share-art-orbit second" />
-            <div className="share-art-icon">
-              <Send size={39} strokeWidth={1.2} />
-            </div>
-            <span className="share-art-label">
-              A LITTLE CURIOSITY GOES A LONG WAY
-            </span>
-            <h2>
-              Make room
-              <br />
-              for their story.
-            </h2>
-            <p>
-              A form that feels like a conversation.
-              <br />
-              Answers that bring you closer.
-            </p>
-            <span className="share-art-bottom">Made with typeform</span>
-          </aside>
-        </div>
-        <div className="sharing-footer">
-          <Globe2 size={15} />
-          <span>Share the same link whenever you publish an update.</span>
+              <span>
+                On your website<small>Coming soon</small>
+              </span>
+            </button>
+            <button onClick={() => toast.info("Email embeds are coming soon")}>
+              <span className="embed-illustration email">
+                <span />
+              </span>
+              <span>
+                In your email<small>Coming soon</small>
+              </span>
+            </button>
+          </div>
+          <p className="share-tip">
+            <CheckCheck size={15} /> Edits stay in your draft until you publish.
+            Your share link always stays the same.
+          </p>
         </div>
       </main>
       <Dialog open={confirmClose} onOpenChange={setConfirmClose}>

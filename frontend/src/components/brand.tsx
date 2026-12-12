@@ -4,11 +4,8 @@ import { ArrowLeft, Sparkles } from "lucide-react";
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="brand" aria-label="Typeform home">
-      <span className="brand-mark" aria-hidden="true">
-        <i />
-        <i />
-      </span>
-      {!compact && <span>typeform</span>}
+      <span className="brand-mark" aria-hidden="true" />
+      {!compact && <span className="brand-wordmark" aria-hidden="true" />}
     </Link>
   );
 }
@@ -16,7 +13,9 @@ export function Brand({ compact = false }: { compact?: boolean }) {
 export function PoweredBy() {
   return (
     <a className="powered-by" href="/" target="_blank" rel="noreferrer">
-      Powered by <strong>typeform</strong>
+      <span>Powered by</span>
+      <span className="brand-mark" aria-hidden="true" />
+      <span className="brand-wordmark" aria-hidden="true" />
     </a>
   );
 }

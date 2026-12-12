@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { FormCollection } from "./form-collection";
 import { WorkspaceDialog, type WorkspaceAction } from "./workspace-dialog";
 import { WorkspaceShell } from "./workspace-shell";
+import { useWorkspaceView } from "./use-workspace-view";
 
 export function Workspace() {
   const router = useRouter();
@@ -28,7 +29,7 @@ export function Workspace() {
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
   const [page, setPage] = useState(1);
-  const [view, setView] = useState<"list" | "grid">("list");
+  const { view, changeView } = useWorkspaceView();
   const [action, setAction] = useState<WorkspaceAction | null>(null);
   const [title, setTitle] = useState("");
   const forms = useQuery({
@@ -47,6 +48,7 @@ export function Workspace() {
     },
     onSuccess: (result) => {
       client.invalidateQueries({ queryKey: ["forms"] });
+      if (result) client.setQueryData(["draft", result.form.id], result);
       if (action?.kind === "create" && result)
         router.push(`/forms/${result.form.id}/edit`);
       else
@@ -120,7 +122,7 @@ export function Workspace() {
                 aria-label="List view"
                 aria-pressed={view === "list"}
                 className={cn(view === "list" && "is-active")}
-                onClick={() => setView("list")}
+                onClick={() => changeView("list")}
               >
                 <LayoutList size={17} /> List
               </button>
@@ -128,7 +130,7 @@ export function Workspace() {
                 aria-label="Grid view"
                 aria-pressed={view === "grid"}
                 className={cn(view === "grid" && "is-active")}
-                onClick={() => setView("grid")}
+                onClick={() => changeView("grid")}
               >
                 <Grid2X2 size={16} /> Grid
               </button>

@@ -2,11 +2,13 @@
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { QuestionInput } from "@/components/questions/question-input";
-import type { Question } from "@/lib/forms";
+import type { Question, FormDefinition } from "@/lib/forms";
+import { formTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 export function QuestionCanvas({
   question,
+  definition,
   index,
   onChange,
   disabled,
@@ -14,6 +16,7 @@ export function QuestionCanvas({
   invalid,
 }: {
   question: Question;
+  definition: FormDefinition;
   index: number;
   onChange: (changes: Partial<Question>) => void;
   disabled: boolean;
@@ -27,6 +30,7 @@ export function QuestionCanvas({
   }
   return (
     <div
+      style={formTheme(definition)}
       className={cn(
         "builder-canvas",
         mobile && "mobile-canvas",
