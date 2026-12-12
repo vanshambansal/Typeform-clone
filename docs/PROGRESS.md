@@ -4,7 +4,7 @@ Updated: 2026-12-12 (Asia/Calcutta).
 
 ## Current phase
 
-Foundation implemented: six-table schema, Alembic migration, configured per-request database sessions, structured HTTP errors/health check and a Next.js/Tailwind scaffold. Business features are next. Deployment and exact visual fidelity are not yet verified.
+Foundation and core API implemented: transactional draft saves, immutable/repeatable publication, validated responses, duplication/deletion and historical results. Frontend feature integration is next. Deployment and exact visual fidelity are not yet verified.
 
 ## Completed
 
@@ -22,6 +22,7 @@ Foundation implemented: six-table schema, Alembic migration, configured per-requ
 - These direct server checks did not establish normal tool exposure in this conversation. Context7/shadcn/Chrome DevTools tools were absent from the session inventory; recheck after a client/session refresh.
 - GitHub plugin was installed with a recorded connection, but repository access was not verified because its action tools were absent. `gh` was not installed. No remote repository or publishing action is claimed.
 - Foundation checks: five initial database/API tests passed, Ruff passed, initial migration applied and Next.js production build passed. Migration round-trip verification is also included. Tests currently emit an upstream Starlette TestClient deprecation warning for HTTPX; requests still work. No deployment checks or authenticated visual baseline yet.
+- Core API verification: 31 tests passed, including all eight answer types, invalid/partial submissions, revision conflicts, reordered IDs/options, history after draft deletion, older-version completion, retry after closure, repeat publication, duplication and permanent deletion. Frontend end-to-end integration remains pending.
 
 Tool availability and hosting offerings can change; recheck them before relying on this history. This is a handoff, not proof of current external service behaviour.
 

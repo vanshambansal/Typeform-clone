@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException
 from app.config import Settings
 from app.database import make_engine
 from app.errors import AppError
+from app.routers import forms, public_forms, results
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +32,9 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type"],
     )
+    application.include_router(forms.router, prefix="/api/v1")
+    application.include_router(public_forms.router, prefix="/api/v1")
+    application.include_router(results.router, prefix="/api/v1")
 
     @application.exception_handler(AppError)
     async def domain_error(_request: Request, exc: AppError):
