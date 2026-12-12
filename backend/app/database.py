@@ -20,10 +20,20 @@ def make_engine(path: Path) -> Engine:
 
     @event.listens_for(engine, "connect")
     def configure_connection(connection, _record):
+        # Legacy sqlite skips BEGIN for SELECT. Explicit control gives results
+        # queries a consistent snapshot and reserves writers before their checks.
+        connection.isolation_level = None
         cursor = connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.execute("PRAGMA busy_timeout=5000")
         cursor.close()
+
+    @event.listens_for(engine, "begin")
+    def begin_transaction(connection):
+        mode = (
+            "BEGIN IMMEDIATE" if connection.get_execution_options().get("sqlite_write") else "BEGIN"
+        )
+        connection.exec_driver_sql(mode)
 
     return engine
 
@@ -38,5 +48,5 @@ def write_transaction(session: Session) -> Iterator[None]:
     # Reserve SQLite's writer before checking revisions/publication state. A plain
     # deferred read-then-write transaction can race with another creator request.
     with session.begin():
-        session.connection().exec_driver_sql("BEGIN IMMEDIATE")
+        session.connection(execution_options={"sqlite_write": True})
         yield

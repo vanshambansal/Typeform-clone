@@ -23,6 +23,36 @@ def receipt(submission: Submission) -> dict:
     return {"submission_id": submission.id, "submitted_at": iso_timestamp(submission.submitted_at)}
 
 
+def insert_submission(
+    session: Session, version: FormVersion, request_key: str, normalised: dict, definition: dict
+) -> Submission:
+    submission = Submission(form_version_id=version.id, request_key=request_key)
+    session.add(submission)
+    session.flush()
+    columns = {
+        "short_text": "text_value",
+        "long_text": "text_value",
+        "email": "text_value",
+        "number": "number_value",
+        "rating": "number_value",
+        "yes_no": "boolean_value",
+        "multiple_choice": "selected_option_id",
+        "dropdown": "selected_option_id",
+    }
+    question_types = {question["id"]: question["type"] for question in definition["questions"]}
+    for question_id, value in normalised.items():
+        session.add(
+            Answer(
+                submission_id=submission.id,
+                question_id=question_id,
+                form_version_id=version.id,
+                **{columns[question_types[question_id]]: value},
+            )
+        )
+    session.flush()
+    return submission
+
+
 def store_response(session: Session, slug: str, payload: SubmitResponse) -> tuple[dict, bool]:
     with write_transaction(session):
         form = session.scalar(select(Form).where(Form.public_slug == slug))
@@ -67,29 +97,8 @@ def store_response(session: Session, slug: str, payload: SubmitResponse) -> tupl
                 "This form is no longer accepting new responses. Your answers are still on this page.",
                 409,
             )
-        submission = Submission(form_version_id=version.id, request_key=payload.request_key)
-        session.add(submission)
-        session.flush()
-        question_types = {question["id"]: question["type"] for question in definition["questions"]}
-        for question_id, value in normalised.items():
-            kind = question_types[question_id]
-            column = (
-                "text_value"
-                if kind in {"short_text", "long_text", "email"}
-                else "number_value"
-                if kind in {"number", "rating"}
-                else "boolean_value"
-                if kind == "yes_no"
-                else "selected_option_id"
-            )
-            session.add(
-                Answer(
-                    submission_id=submission.id,
-                    question_id=question_id,
-                    form_version_id=version.id,
-                    **{column: value},
-                )
-            )
-        session.flush()
+        submission = insert_submission(
+            session, version, payload.request_key, normalised, definition
+        )
         result = receipt(submission)
     return result, True

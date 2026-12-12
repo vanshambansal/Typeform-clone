@@ -47,10 +47,19 @@ def create_app(database_path: Path | None = None) -> FastAPI:
             location = error.get("loc", ())
             entry = {"field": ".".join(str(part) for part in location), "message": error["msg"]}
             # Map nested definition errors back to the question the creator can edit.
-            if "questions" in location and isinstance(exc.body, dict):
-                index = location[location.index("questions") + 1]
-                questions = exc.body.get("draft", {}).get("questions", [])
-                if isinstance(index, int) and index < len(questions):
+            question_position = (
+                location.index("questions") + 1 if "questions" in location else len(location)
+            )
+            if question_position < len(location) and isinstance(exc.body, dict):
+                index = location[question_position]
+                draft_body = exc.body.get("draft")
+                questions = draft_body.get("questions", []) if isinstance(draft_body, dict) else []
+                if (
+                    isinstance(questions, list)
+                    and isinstance(index, int)
+                    and 0 <= index < len(questions)
+                    and isinstance(questions[index], dict)
+                ):
                     entry["question_id"] = questions[index].get("id")
             fields.append(entry)
         return JSONResponse(

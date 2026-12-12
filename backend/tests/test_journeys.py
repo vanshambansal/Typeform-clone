@@ -1,3 +1,5 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from uuid import uuid4
 
 import pytest
@@ -235,3 +237,90 @@ def test_incomplete_draft_saves_but_does_not_publish(client):
     )
     assert response.status_code == 422
     assert client.get(f"/api/v1/public/forms/{created['form']['public_slug']}").status_code == 404
+
+
+@pytest.mark.parametrize("draft", [None, [], {"questions": None}, {"questions": [None]}])
+def test_malformed_draft_returns_structured_validation_error(client, draft):
+    created = client.post("/api/v1/forms", json={}).json()
+    response = client.put(
+        f"/api/v1/forms/{created['form']['id']}/draft",
+        json={"expected_revision": 1, "draft": draft},
+    )
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "INVALID_REQUEST"
+
+
+def test_summary_counts_skipped_false_zero_and_keeps_versions_separate(client):
+    form_id, slug, revision, public = make_form(
+        client, [question("yes_no", required=False), question("number", required=False)]
+    )
+    assert submit(client, slug, public, [False, 0]).status_code == 201
+    assert submit(client, slug, public, [True, 4]).status_code == 201
+    assert submit(client, slug, public, [None, None]).status_code == 201
+    result = client.get(
+        f"/api/v1/forms/{form_id}/summary", params={"version_id": public["version_id"]}
+    ).json()
+    boolean, numeric = result["questions"]
+    assert result["response_count"] == 3
+    assert boolean["answered_count"] == 2
+    assert boolean["skipped_count"] == 1
+    assert [item["percentage"] for item in boolean["distribution"]] == [50, 50]
+    assert (numeric["minimum"], numeric["maximum"], numeric["average"]) == (0, 4, 2)
+    saved = client.put(
+        f"/api/v1/forms/{form_id}/draft",
+        json={
+            "expected_revision": revision,
+            "draft": {"title": "Replacement", "questions": [question("rating")]},
+        },
+    ).json()
+    published = client.post(
+        f"/api/v1/forms/{form_id}/publish", json={"expected_revision": saved["revision"]}
+    ).json()
+    fresh = client.get(
+        f"/api/v1/forms/{form_id}/summary", params={"version_id": published["version_id"]}
+    ).json()
+    assert fresh["response_count"] == 0
+    assert fresh["questions"][0]["average"] is None
+    assert client.get(f"/api/v1/forms/{form_id}/responses").json()["total"] == 3
+
+
+def test_unrepresentable_number_returns_validation_error(client):
+    form_id, slug, _revision, public = make_form(client, [question("number")])
+    response = submit(client, slug, public, [10**1000])
+    assert response.status_code == 422
+    assert client.get(f"/api/v1/forms/{form_id}/responses").json()["total"] == 0
+
+
+def test_concurrent_saves_accept_one_revision_and_reject_the_other(client):
+    form_id, _slug, revision, _public = make_form(client)
+    draft = client.get(f"/api/v1/forms/{form_id}/draft").json()["draft"]
+    ready = Barrier(2)
+
+    def save(title):
+        ready.wait(timeout=5)
+        return client.put(
+            f"/api/v1/forms/{form_id}/draft",
+            json={"expected_revision": revision, "draft": {**draft, "title": title}},
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(save, ["One writer", "Other writer"]))
+    assert sorted(response.status_code for response in responses) == [200, 409]
+    winner = next(response.json() for response in responses if response.status_code == 200)
+    assert client.get(f"/api/v1/forms/{form_id}/draft").json()["draft"] == winner["draft"]
+
+
+def test_concurrent_retries_return_one_persisted_submission(client):
+    form_id, slug, _revision, public = make_form(client)
+    key = uid()
+    ready = Barrier(2)
+
+    def send(_index):
+        ready.wait(timeout=5)
+        return submit(client, slug, public, ["Same response"], key)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(send, range(2)))
+    assert sorted(response.status_code for response in responses) == [200, 201]
+    assert responses[0].json() == responses[1].json()
+    assert client.get(f"/api/v1/forms/{form_id}/responses").json()["total"] == 1
