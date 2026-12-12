@@ -28,10 +28,12 @@ These are choices, not an installed dependency list. Exact package versions and 
 
 ## Setup and delivery status
 
-There is no application to install or run yet. Verified local runtimes are Node.js 22.18.0 and Python 3.12.5; preserve them if compatible with selected dependencies.
+Verified local runtimes are Node.js 22.18.0 and Python 3.12.5. The foundation is runnable; creator/respondent business features are being added incrementally.
 
-The assignment requires eventual `frontend/` and `backend/` directories; neither exists yet. Runnable setup, environment-variable instructions, migrations, seed data and verification commands will be documented as they are implemented and checked.
+Backend (from `backend/`): create/activate a Python virtual environment, install `requirements-dev.txt` with constraints from `requirements.lock`, run `python -m alembic upgrade head`, then `python -m uvicorn app.main:app --reload`. On Windows the project environment interpreter is `.venv\Scripts\python.exe`; on Linux/macOS use `.venv/bin/python`. Health: `http://127.0.0.1:8000/api/v1/health`; API docs: `/docs`. Tests: `python -m pytest`; lint: `ruff check .`.
 
-The README will also include the approved architecture overview, schema summary, API overview and assumptions, linking to detailed documentation. None is finalised yet.
+Frontend (from `frontend/`): `npm ci`, then `npm run dev`. Open `http://127.0.0.1:3000`. Checks: `npm run lint`, `npm run typecheck`, `npm run build`. Copy `.env.example` if overriding the API URL. Both processes must run for features requiring persistence.
+
+Approved architecture/schema/API contracts and flows are in [ARCHITECTURE](docs/ARCHITECTURE.md). SQLite defaults to `backend/data/typeform.db`, ignored by Git. Migrations are explicit and the app never automatically wipes or seeds data.
 
 Delivery requires a public GitHub repository and hosted working demo. Repository remote and deployment URLs have not been established. Hosting must be completely free with persistent native SQLite storage; Railway Free and alwaysdata are candidates, not approved deployment selections.

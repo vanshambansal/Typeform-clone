@@ -1,0 +1,21 @@
+# Local runtime state
+backend/.venv/
+backend/data/
+**/__pycache__/
+.pytest_cache/
+.pytest-tmp/
+.ruff_cache/
+*.pyc
+.env
+.env.*
+!.env.example
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+frontend/tsconfig.tsbuildinfo
+test-results/
+playwright-report/
+.playwright-mcp/
+coverage/
+*.log
