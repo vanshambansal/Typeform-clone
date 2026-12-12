@@ -11,6 +11,8 @@ from app.validation.uploads import validate_file
 def validate_publication(definition: DraftInput) -> None:
     validate_rules(definition.model_dump()["questions"])
     errors = []
+    if not definition.config.ending.title.strip():
+        errors.append({"field": "config.ending.title", "message": "Add a thank-you screen title."})
     if sum(question.type == "file_upload" for question in definition.questions) > 3:
         errors.append(
             {"field": "questions", "message": "Use at most three file questions per form."}

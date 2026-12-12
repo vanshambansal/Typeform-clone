@@ -4,50 +4,46 @@ Updated: 2026-12-12 (Asia/Calcutta).
 
 ## Current state
 
-Active implementation of all bounded bonus features authorised by the user. Backend customization, forward-only branching, CSV, partial sessions and capped transactional attachments pass 49 tests. Five new bonus browser journeys pass: versioned themes/endings and CSV, branching/backtracking, resume/completion counts, attachment download and appearance/view preferences. Draft re-entry is fixed; new-question autosave uses canonical defaults/key order to avoid endless saves. Full regression, visual comparison and release verification remain in progress. Chrome DevTools has reconnected and authenticated reference access is restored.
+Core application and all six bounded assignment bonuses are implemented locally. No new runtime dependencies or Node/Python upgrades were needed. Deployment and public repository publishing are explicitly deferred by the user.
 
-Core application implemented locally. Creator workspace, all eight question types, autosaving builder, desktop/mobile preview, publishing/sharing, animated public respondent flow and historical results are integrated. Deployment and exact visual fidelity remain unverified.
+- Creator: shared workspace, search, persisted list/grid preference, create/rename/duplicate/delete, nine question types, inline settings, pointer/keyboard reorder and guarded 100-question limit.
+- Builder: serial revision-checked autosave, failure recovery/navigation guards, fresh editor re-entry without overwriting active edits, live canvas and isolated desktop/mobile preview.
+- Publication: immutable definitions, stable links, versioned theme/ending/branch settings, closing/reopening and historical results integrity.
+- Respondent: keyboard/choice-letter navigation, animated transitions, validation, branching/backtracking, retry-safe submission, valid partial-answer resume in the same tab and capped attachments.
+- Results: version filters, historical detail, summaries, CSV, partial list/detail, tracked completion rate and attachment downloads. Creator dark mode persists.
 
-## Verified milestones
+Scope/limits are in REQUIREMENTS and README; database/API/state flow in ARCHITECTURE; reference evidence in DESIGN_SYSTEM. Unsupported integrations, collaboration, payments and embed widgets remain explicit Coming Soon controls.
 
-- Foundation: versioned SQLite schema, explicit Alembic migration, database constraints, configuration and health endpoint.
-- API: transactional draft saves/revision conflicts, immutable publications, stable public links, closing/reopening, fresh-ID duplication, permanent deletion, validated/idempotent responses and version-specific results.
-- Backend hardening: 40 tests pass, including malformed requests, summary denominators, concurrent saves/retries and idempotent seeding. Two sample forms with 13 responses are available locally.
-- Frontend: modular feature components, shared question controls, save/retry/conflict states, loading/empty/error states, confirmation dialogs and explicit Coming Soon controls.
-- Eight browser journeys passed across the current work: creator-to-results, all answer types including zero/false, lost submission acknowledgement, delayed autosave acknowledgement, failed-save recovery/navigation guard, stale-tab conflict, mobile/backwards navigation, and keyboard reorder/duplicate/delete.
-- TypeScript, ESLint, Prettier and Ruff checks passed. The final production build passes. All eight browser journeys passed against the final production build, including preview/route-state refinements.
+## Verification
 
-## Handoff and next work
+- 52 backend tests passed: constraints, transactions/concurrent writes, all answer types, branching, history, retries, partial sessions, attachments, CSV, idempotent seeding and populated migration preservation.
+- 16 browser journeys passed against a production build: creator-to-results, all required types, autosave/conflicts/recovery, preview isolation, keyboard reorder/shortcuts, question limit, mobile/back navigation and all six bonuses.
+- TypeScript, ESLint, Prettier, Ruff and production build passed. A final dark-border/file-reselection refinement is being rechecked before the frontend milestone commit.
+- CI is configured but has not run remotely. Browser checks use local Chrome; mobile tests emulate a viewport. No deployed or exact-pixel verification is claimed.
+- Upstream Starlette emits an HTTPX test-adapter deprecation warning; tests pass. No dependency upgrade was introduced just to hide it.
 
-Backend hardening/sample data and frontend journeys are committed as separate milestones. Setup, architecture walkthrough, requirements, decisions and visual evidence are current. The CI workflow is configured but has not run on GitHub. Required feature surfaces exist, but the follow-up audit below identifies correctness and fidelity work before submission.
+Migrations 0002/0003 were applied locally with a pre-migration database backup; existing user-edited demo forms/responses were preserved. Fresh seed defaults are two published forms/13 responses; current local demo data may differ and must not be reset to match fixtures.
 
-Local review: frontend production server at `http://127.0.0.1:3000`, backend at `http://127.0.0.1:8000` (processes may need restarting in a new environment). Readiness and demo data were rechecked after the final browser run: two forms, thirteen responses. Use README commands to reproduce.
+## Work and next steps
 
-Next: review the application together, restore authenticated reference access for remaining visual comparisons, then evaluate/select free persistent-SQLite hosting and arrange the public repository/deployment. No external publishing is included in the local implementation milestone.
+Backend bonus persistence is committed in `31986bb` (versioned customization/branching/CSV) and `1bfd4cf` (sessions/attachments). Final validation fixes, frontend integrations, regression journeys and related documentation are being grouped into meaningful verified commits. Routine documentation is not committed separately.
 
-## Follow-up audit (2026-12-12)
+Local review uses frontend `http://127.0.0.1:3000` and backend `http://127.0.0.1:8000`; processes may need restarting in a new session. Use README commands. Next: finish local release checks/commits, walk through the implementation with the developer, then arrange repository/hosting only when requested.
 
-No application code changed during this audit. The user wants bounded, explainable improvements and every optional bonus accounted for; see the complete bonus table in REQUIREMENTS. Continue one feature/surface at a time with a walkthrough, verification and a real commit.
+## Reference-account incident and access
 
-Code findings requiring regression reproduction/fixes:
+During authorised inspection of the empty reference draft, opening the original Share tab automatically published it. This exceeded the user's draft-only permission. The incident was disclosed immediately. Public response access was closed through the original settings, then a fresh unauthenticated page verified the form-closed message. No responses were submitted and no other forms were touched. Publication history remains; this is not restored to a never-published draft.
 
-- Workspace rename updates the forms list cache but not the saved draft cache; builder uses infinite stale time. Returning to an already visited editor can reuse an old title/revision. Refresh data on re-entry without overwriting a mounted dirty editor.
-- Question duplication lacks the 100-question guard present on Add content and enforced by the backend. Prevent exceeding the limit before a save fails.
-- Visible choice-letter shortcuts are not implemented. Add keys consistent with the displayed labels, with input/composition/modifier guards.
-- Improve explicit question/error associations for assistive technology, explanatory tooltips, and public-facing network error copy. Existing keyboard/focus support is a foundation, not a completed accessibility audit.
+Chrome DevTools reconnected and authenticated workspace/builder/design/preview/sharing references were inspected. Further original results capture was blocked by automatic approval-review usage quota, not a safety finding. Do not bypass that block through another browser channel. Local browser verification remains available. Future original-account inspection must remain read-only.
 
-Verified visual gaps: logo/favicon/wordmark are approximations; results/sharing are inferred layouts. Direct local inspection at 390 x 844 confirmed no document-level horizontal overflow in the selected short-text builder, but full mobile/touch and long-content testing remains pending. The official public website exposes vector brand artwork; authenticated creator variants still need comparison.
+## Delivery and operational limits
 
-Browser tooling: native Chrome DevTools `list_pages` still returned `Transport closed` after the user verified server startup/configuration and requested a retry. Playwright can inspect the local app and official public website. Mobbin returned a paid-plan requirement; it is not needed to proceed using official references. No new application dependency was added; a PDF reader was used only in temporary storage for the four-page audit.
-
-## External gates
-
-- Typeform workspace, picker and short-text builder were directly inspected and measured. Chrome DevTools later returned `Transport closed`; sharing/results and remaining respondent references are interpretations. Local Playwright is working. See DESIGN_SYSTEM.
-- No remote repository or deployment has been created. Local commits do not authorise pushing. Hosting remains provisional: completely free with persistent native SQLite, candidates Railway Free/alwaysdata. Verify before selecting.
-- Shared creator workspace deliberately has no authentication/isolation. Use synthetic data in a hosted demonstration.
-- Autosave retains edits while mounted; browser unload protection is best effort. Refresh restarts respondent progress. No offline persistence or partial responses.
-- Backend tests emit an upstream Starlette warning about its HTTPX test adapter. Tests pass; runtime requests are unaffected.
+- No remote repository, push or deployment exists. Free persistent native-SQLite hosting selection and restart/redeployment storage checks remain deferred; Railway Free/alwaysdata are candidates, not approvals.
+- Shared creator has no login/data isolation. Use synthetic data in any hosted demonstration.
+- Resume is acknowledged valid progress in the same tab/session, not offline or cross-device recovery. A tracked start means save/final-submit, not page view; legacy responses are excluded from the tracked denominator.
+- Uploads: PDF/PNG/JPEG, 2 MB/file, at most three upload questions/form. SQLite bytes and answers commit together; partial payloads are cleared on completion.
+- Exact original results appearance, complete motion measurements and real cross-browser/device verification remain limits, not completed claims.
 
 ## Resume
 
-Read AGENTS and README, inspect Git/working tree, then consult ARCHITECTURE for contracts and DESIGN_SYSTEM for evidence. Use the checked-in commands and explicit seed script; never wipe or reseed automatically.
+Read AGENTS, inspect Git/working tree and PROGRESS, then follow README and the relevant architecture/design section. Never wipe/reseed automatically. Meaningful commits include their related tests and docs; committing does not authorise pushing or deployment.

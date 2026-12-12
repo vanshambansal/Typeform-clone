@@ -391,3 +391,18 @@ def test_backward_branch_is_rejected_at_publication(client):
         f"/api/v1/forms/{form_id}/publish", json={"expected_revision": saved["revision"]}
     )
     assert response.status_code == 422
+
+
+def test_incomplete_ending_can_autosave_but_cannot_publish(client):
+    form_id, _slug, revision, _public = make_form(client)
+    draft = client.get(f"/api/v1/forms/{form_id}/draft").json()["draft"]
+    draft["config"]["ending"]["title"] = ""
+    saved = client.put(
+        f"/api/v1/forms/{form_id}/draft", json={"expected_revision": revision, "draft": draft}
+    )
+    assert saved.status_code == 200
+    response = client.post(
+        f"/api/v1/forms/{form_id}/publish", json={"expected_revision": saved.json()["revision"]}
+    )
+    assert response.status_code == 422
+    assert response.json()["error"]["field_errors"][0]["field"] == "config.ending.title"

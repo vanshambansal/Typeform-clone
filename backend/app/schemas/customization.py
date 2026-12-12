@@ -15,7 +15,7 @@ class Theme(BaseModel):
 
 class Ending(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    title: str = Field(default="Thanks for your time.", min_length=1, max_length=200)
+    title: str = Field(default="Thanks for your time.", max_length=200)
     message: str = Field(
         default="Your response has been sent. You’ve made a difference.", max_length=1000
     )

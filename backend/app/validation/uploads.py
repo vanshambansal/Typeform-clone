@@ -35,7 +35,11 @@ def validate_file(value: object) -> dict:
         "image/png": (raw.startswith(b"\x89PNG\r\n\x1a\n"), {".png"}),
         "image/jpeg": (raw.startswith(b"\xff\xd8\xff"), {".jpg", ".jpeg"}),
     }
-    matches, extensions = signatures.get(content_type, (False, set()))
+    matches, extensions = (
+        signatures.get(content_type, (False, set()))
+        if isinstance(content_type, str)
+        else (False, set())
+    )
     if (
         not raw
         or len(raw) > MAX_FILE_BYTES

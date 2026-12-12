@@ -111,3 +111,11 @@ def test_existing_completed_responses_do_not_invent_tracked_starts(client):
     stats = client.get(f"/api/v1/forms/{form_id}/activity").json()
     assert stats["started_count"] == 0
     assert stats["completion_rate"] is None
+
+
+def test_malformed_file_type_is_a_validation_error(client):
+    form_id, slug, _revision, public = make_form(client, [question("file_upload")])
+    value = file_answer()
+    value["content_type"] = []
+    assert submit(client, slug, public, [value]).status_code == 422
+    assert client.get(f"/api/v1/forms/{form_id}/responses").json()["total"] == 0
