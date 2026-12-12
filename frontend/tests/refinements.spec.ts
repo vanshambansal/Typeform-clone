@@ -7,6 +7,49 @@ import {
 
 const api = "http://127.0.0.1:8000/api/v1";
 const owned: string[] = [];
+test("creator switches stay inside their tracks and desktop sharing fits", async ({
+  page,
+  request,
+}) => {
+  const form = await fixture(request, ["long_text"]);
+  await page.setViewportSize({ width: 1382, height: 766 });
+  await page.goto(`/forms/${form.id}/edit`);
+  await expect(
+    page.getByRole("combobox", { name: "Question mapped to" }),
+  ).toHaveCount(0);
+  const toggle = page.getByRole("switch", {
+    name: "Max characters",
+    exact: true,
+  });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("data-state", "checked");
+  await expect
+    .poll(async () =>
+      toggle.evaluate((root) => {
+        const track = root.getBoundingClientRect();
+        const thumb = root
+          .querySelector('[data-slot="switch-thumb"]')!
+          .getBoundingClientRect();
+        return thumb.left >= track.left && thumb.right <= track.right;
+      }),
+    )
+    .toBe(true);
+  await page
+    .getByRole("button", { name: "Toggle dark mode", exact: true })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page
+    .getByRole("button", { name: "Toggle dark mode", exact: true })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.goto(`/forms/${form.id}/share`);
+  await expect(page.getByRole("heading", { name: /Choose how/ })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollHeight <= innerHeight,
+    ),
+  ).toBe(true);
+});
 test.afterEach(async ({ request }) => {
   for (const id of owned.splice(0)) await request.delete(`${api}/forms/${id}`);
 });
@@ -60,11 +103,13 @@ async function drag(
   page: Page,
   from: { x: number; y: number },
   to: { x: number; y: number },
+  inspect?: () => Promise<void>,
 ) {
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(from.x + 8, from.y + 8, { steps: 3 });
   await page.mouse.move(to.x, to.y, { steps: 15 });
+  await inspect?.();
   await page.mouse.up();
 }
 
@@ -81,7 +126,15 @@ test("pointer dragging reorders whole question cards and choices; the outline sp
   await drag(
     page,
     { x: first.x + 130, y: first.y + 24 },
-    { x: second.x + 130, y: second.y + 28 },
+    { x: second.x + 190, y: second.y + 28 },
+    async () => {
+      expect((await rows.first().boundingBox())!.x).toBeCloseTo(first.x, 0);
+      expect(
+        await page
+          .locator(".outline-scroll")
+          .evaluate((e) => e.scrollWidth <= e.clientWidth),
+      ).toBe(true);
+    },
   );
   const draftUrl = `${api}/forms/${form.id}/draft`;
   await expect

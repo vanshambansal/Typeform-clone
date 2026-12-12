@@ -77,7 +77,9 @@ function QuestionRow({
     <div
       ref={setNodeRef}
       style={{
-        transform: CSS.Transform.toString(transform),
+        transform: CSS.Transform.toString(
+          transform ? { ...transform, x: 0 } : null,
+        ),
         transition: transition,
       }}
       className={cn(

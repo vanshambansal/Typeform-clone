@@ -1,4 +1,4 @@
-﻿# Current handoff
+# Current handoff
 
 Updated: 2026-12-12 (Asia/Calcutta).
 
@@ -10,19 +10,23 @@ Required application features and all six bounded bonuses are implemented and ve
 - Builder: serial revision-checked autosave/recovery, inline settings, versioned text limits/placeholders, whole-card and choice dragging with keyboard alternatives, resizable outline, scaled canvas, floating Design, read-only publication history and isolated full-screen device preview/restart.
 - Publication: immutable snapshots, stable links, versioned themes/endings/branching, closing/reopening and historical integrity.
 - Respondent: validation, transitions, intermediate Enter and final Ctrl/Cmd+Enter, choice shortcuts, branching/backtracking, retry-safe submission, same-tab valid partial resume and capped attachments.
-- Results: performance/response/summary navigation, version filtering, server-side search, resizable historical columns, right-side details with previous/next within the loaded page, CSV, partials and tracked completion. Views/duration are unavailable rather than fabricated. Creator dark mode persists through the Account menu.
+- Results: performance/response/summary navigation, version filtering, server-side search, resizable historical columns, right-side details with previous/next within the loaded page, CSV, partials and tracked completion. Views/duration are unavailable rather than fabricated. Creator dark mode persists through the visible header button and Account menu.
 
 Scope and internal evaluator estimate: REQUIREMENTS. Schema/API/state flow: ARCHITECTURE. Measured references and limits: DESIGN_SYSTEM. Setup and entry points: README.
 
 ## Verification
 
 - 56 backend tests pass; Ruff check/format pass. Includes sort/totals, response search before pagination, historical text settings, database constraints, concurrency/retries, bonuses and populated migrations.
-- 20 browser journeys passed against the production frontend, including the revised picker. New journeys exercise pointer dragging, text settings/history, search/column resizing/detail navigation and preview isolation/device switching/restart/final shortcut. A mobile overflow found during development was fixed.
+- 21 browser journeys passed against the production frontend, including the revised picker. New journeys exercise pointer dragging, text settings/history, search/column resizing/detail navigation and preview isolation/device switching/restart/final shortcut. A mobile overflow found during development was fixed.
 - TypeScript, ESLint, Prettier and production build pass. Desktop references were compared at 1382 x 766; narrow creator/picker and public states at 390 x 844. Dark creator workspace/builder reviewed. Two focused creator/mobile production journeys also passed after spacing corrections.
 - Local review uses installed Chrome; mobile is viewport emulation, not real-device/Safari verification. CI is configured but has not run remotely. Exact pixel identity and complete original animation timings are not claimed.
 - Starlette's HTTPX test-adapter deprecation warning remains upstream; no routine upgrade to hide it.
 
-The local data check after test cleanup showed three user forms and 16 responses. Preserve them; never reset/reseed to match the fresh seed (two forms/13 responses). Migrations 0002/0003 were previously applied with backup. A stale reload worker once served an older API; a clean non-reloading backend restart resolved it.
+An earlier local data check showed three user forms and 16 responses; the user has since added the data collection form. Preserve them; never reset/reseed to match the fresh seed (two forms/13 responses). Migrations 0002/0003 were previously applied with backup. A stale reload worker once served an older API; a clean non-reloading backend restart resolved it.
+
+## Current UI repair
+
+User-reported repairs: compact desktop sharing without clipping smaller screens; vertical-only question transforms and contained outline scrolling; removed unused contact mapping; fixed double switch-thumb translation; centered Comments badge; restored visible light/dark control. Regression coverage checks switch containment, share-page height and sideways drag attempts. Verified: 21 production-browser journeys, production build, lint and formatting pass. Desktop/mobile/tablet overflow checks and checked/unchecked switch geometry were inspected; no horizontal page overflow was found in the checked states. No backend/schema or dependency changes.
 
 ## Milestones and next work
 

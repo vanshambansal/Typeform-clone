@@ -14,6 +14,14 @@ export function CreatorAccountControls() {
   const toggleAppearance = useCreatorAppearance();
   return (
     <>
+      <button
+        className="icon-button appearance-button"
+        aria-label="Toggle dark mode"
+        title="Switch light / dark appearance"
+        onClick={toggleAppearance}
+      >
+        <SunMoon size={19} />
+      </button>
       <span className="header-divider" aria-hidden="true" />
       <button
         className="plans-button"

@@ -67,6 +67,10 @@ button:not(:disabled),
 button:disabled {
   cursor: not-allowed;
 }
+/* Use one motion property so measured builder switches cannot translate twice. */
+[data-slot="switch-thumb"][data-state="checked"] {
+  transform: translateX(calc(100% - 2px));
+}
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;

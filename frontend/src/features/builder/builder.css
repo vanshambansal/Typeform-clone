@@ -634,11 +634,14 @@
   background: var(--accent);
 }
 .setting-row [data-slot="switch-thumb"] {
+  translate: none;
+  transform: none;
   width: 12px;
   height: 12px;
   background: var(--muted-foreground);
 }
 .setting-row [data-slot="switch-thumb"][data-state="checked"] {
+  translate: none;
   background: var(--primary-foreground);
   transform: translateX(12px);
 }
@@ -1472,6 +1475,14 @@
 .comments-placeholder .setting-row {
   padding: 0;
   min-height: 24px;
+}
+.comments-placeholder .setting-row > .feature-badge {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.outline-scroll {
+  overflow-x: hidden;
 }
 .setting-row > span {
   display: inline-flex;

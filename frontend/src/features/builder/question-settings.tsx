@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleHelp, Plus, Settings2, Video } from "lucide-react";
+import { CircleHelp, Plus, Video } from "lucide-react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -84,34 +84,6 @@ export function QuestionSettings({
             ))}
           </SelectContent>
         </Select>
-        <div className="settings-divider" />
-        <div className="contact-sync-settings">
-          <div>
-            <strong>
-              Sync to contacts <CircleHelp size={12} />
-            </strong>
-            <button
-              className="icon-button"
-              aria-label="Contact sync settings"
-              title="Contact syncing is coming soon"
-              onClick={() => toast.info("Contact syncing is coming soon")}
-            >
-              <Settings2 size={16} />
-            </button>
-          </div>
-          <label>
-            Question mapped to:
-            <select
-              aria-label="Question mapped to"
-              className="text-field"
-              value=""
-              onChange={() => {}}
-              onClick={() => toast.info("Contact syncing is coming soon")}
-            >
-              <option value="">Select property</option>
-            </select>
-          </label>
-        </div>
         <div className="settings-divider" />
         <label className="setting-row" htmlFor="required-question">
           Required

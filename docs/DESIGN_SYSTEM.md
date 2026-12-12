@@ -60,3 +60,5 @@ Official [keyboard help](https://help.typeform.com/hc/en-us/articles/44100179474
 6. Update this evidence table when new references resolve an inference. Do not claim exact pixel identity or motion parity without matching evidence.
 
 Local workspace, builder, preview, sharing, results and respondent screens were reviewed at desktop size; public short text and selected creator states were checked at 390 x 844. Functional production-browser journeys complement visual review. Exact screenshot identity, comprehensive accessibility certification and cross-browser parity remain unverified.
+
+User-requested usability correction: the shared appearance control is visible in the header as well as the account menu. The unused contact-mapping section is removed. Desktop sharing uses compact vertical spacing to fit at 1382 x 766; narrow/short screens retain normal scrolling rather than clipping content. Switch thumbs use a single transform; question dragging is constrained visually to the vertical outline.

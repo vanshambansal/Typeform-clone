@@ -7,7 +7,7 @@
   border-radius: 12px;
   background: var(--secondary);
   min-height: calc(100dvh - 72px);
-  padding: 120px 24px 45px;
+  padding: clamp(24px, 4dvh, 48px) 24px 24px;
 }
 .sharing-heading h1 {
   font-size: 24px;
@@ -19,7 +19,7 @@
 }
 .sharing-grid {
   max-width: 628px;
-  margin: 46px auto 0;
+  margin: 24px auto 0;
 }
 .share-card {
   background: var(--background);
@@ -210,7 +210,7 @@
   font-size: 11px;
   line-height: 1.6;
   color: var(--muted-foreground);
-  margin-top: 32px;
+  margin-top: 16px;
 }
 .share-tip svg {
   flex-shrink: 0;
