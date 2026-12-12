@@ -21,3 +21,7 @@ Captured from a local production build at 1440 x 900 using synthetic Product fee
 ## Results
 
 ![Historical completed responses](screenshots/results.png)
+
+## Response summary
+
+![Readable version-specific summaries and distributions](screenshots/summary.png)

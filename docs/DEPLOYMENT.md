@@ -1,32 +1,88 @@
-# Deployment and release
+# Deployment and operations
 
-Status: local production build verified; source is published on GitHub; hosting, automatic deployment and hosted persistence verification are pending. No provider is selected. Deployment requires free hosting with persistent native SQLite; ephemeral filesystems do not satisfy persistence.
+| Service | Deployment |
+| --- | --- |
+| Frontend | [Vercel application](https://typeform-clone-wine.vercel.app/) |
+| API | [Azure HTTPS backend](https://vansham-typeform-api.indiasouthcentral.cloudapp.azure.com/api/v1/health) |
+| API documentation | [Self-hosted Swagger UI](https://vansham-typeform-api.indiasouthcentral.cloudapp.azure.com/docs) |
 
-## Runtime configuration
+The frontend calls the API directly. On the VM, Caddy terminates HTTPS and proxies to `127.0.0.1:8000`. `typeform.service` runs Uvicorn as `azureuser`; systemd enables startup at boot and restarts failures after five seconds. SQLite and attachment bytes are outside the Git checkout. Keep one backend instance for this assignment.
 
-| Variable | Service | Meaning |
+## Configuration
+
+| Variable | Service | Value/purpose |
 | --- | --- | --- |
-| `DATABASE_PATH` | Backend | Absolute path on persistent storage; local relative paths resolve against `backend/` |
-| `CORS_ORIGINS` | Backend | Comma-separated allowed public frontend origins |
-| `NEXT_PUBLIC_API_BASE_URL` | Frontend build | Public HTTPS API base ending in `/api/v1` |
+| `DATABASE_PATH` | Backend | `/home/azureuser/typeform-data/typeform.db` |
+| `CORS_ORIGINS` | Backend | Include `https://typeform-clone-wine.vercel.app` as an exact allowed origin |
+| `NEXT_PUBLIC_API_BASE_URL` | Frontend build | `https://vansham-typeform-api.indiasouthcentral.cloudapp.azure.com/api/v1` |
 
-The tracked `.env.example` files are templates, not loaded configuration. Without overrides, code defaults support local development. For local overrides, copy the frontend example to `frontend/.env.local` and the backend example to `backend/.env`. On a host, configure these variables in the service environment/settings; a physical dotenv file is optional. Frontend public values are captured at build time, so rebuild after changing the API URL. Runtime environment variables override the backend dotenv file. Both real dotenv paths are already ignored; keep the example templates tracked.
+The backend loads `/home/azureuser/Typeform-clone/backend/.env`; systemd also uses it as an environment file. Runtime environment variables take precedence. Configure the frontend variable in Vercel before building; changing it requires another build. Public frontend values are not secrets.
 
-See tracked `.env.example` files. No external API key is required; never commit runtime credentials. Public frontend variables are not secret storage.
+Tracked `.env.example` files are templates, not active configuration. Local overrides belong in ignored `backend/.env` and `frontend/.env.local`. No application API key is needed. Never commit runtime files, private keys, SQLite files or backups.
 
-From `backend/`, run migrations with the environment's Python: `python -m alembic upgrade head`, then start `python -m uvicorn app.main:app --host 0.0.0.0 --port <assigned-port>`. Use the installed virtual environment interpreter. Run `python -m scripts.seed` explicitly only when sample data is wanted. Never seed/recreate the database at startup.
+## Safe backend update
 
-From `frontend/`, build with `npm run build` after setting the public API URL, then serve with `npm run start`. These are the application's existing scripts, not a verified provider recipe. Keep SQLite outside replaceable releases; start with one backend instance.
+The following paths match the current VM. Connect using your configured SSH identity; keys stay outside the repository. First check the working tree and record the current revision:
 
-## Release verification
+```sh
+cd /home/azureuser/Typeform-clone
+git status --short
+git rev-parse HEAD
+git fetch origin
+```
 
-1. Confirm HTTPS, API readiness, CORS and correct public share links.
-2. Run creator -> autosave -> publish -> anonymous response -> historical results; verify CSV and attachment downloads.
-3. Test closing/reopening, public validation, themes, branching and partial completion.
-4. Restart and redeploy the backend; confirm forms, responses and attachment bytes persist.
-5. Verify a fresh clone/setup and a green remote CI run; add the real hosted link to README.
-6. Use only synthetic demo data in the shared creator workspace.
+If the working tree is not clean, investigate before continuing. Select a reviewed commit with passing CI. Keep the old revision for rollback. Back up the live database **before** changing code or running migrations:
 
-For a simple consistent backup, stop the backend before copying SQLite; back up before migrations and retain a known-good application revision. Avoid downgrading schema against live data without a tested recovery plan.
+```sh
+backend/.venv/bin/python - <<'PY'
+from datetime import datetime, timezone
+from pathlib import Path
+import sqlite3
 
-Automatic deployment should be configured after choosing/validating the host, with verification before promotion. A release tag should identify the first verified hosted submission (for example `v1.0.0`), not imply a release that has not been tested. No deployment workflow, tag or GitHub release has been created yet.
+source = Path('/home/azureuser/typeform-data/typeform.db')
+directory = Path('/home/azureuser/typeform-backups')
+directory.mkdir(parents=True, exist_ok=True)
+backup = directory / ('typeform-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ') + '.db')
+with sqlite3.connect(source.as_uri() + '?mode=ro', uri=True) as live:
+    with sqlite3.connect(backup) as saved:
+        live.backup(saved)
+        assert saved.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+backup.chmod(0o600)
+print(backup)
+PY
+```
+
+SQLite's backup API creates a consistent snapshot while the service is running. Do not copy an active database file directly, especially if journal/WAL files are present. Retain service/environment configuration securely; do not print secrets into logs.
+
+For a short maintenance window, substitute the verified full commit hash below:
+
+```sh
+RELEASE_REVISION=verified_full_commit_hash
+sudo systemctl stop typeform.service
+git merge --ff-only "$RELEASE_REVISION"
+cd backend
+.venv/bin/python -m alembic upgrade head
+sudo systemctl start typeform.service
+sudo systemctl is-active typeform.service
+curl --fail http://127.0.0.1:8000/api/v1/health
+```
+
+Run each step successfully before continuing. If a step fails, inspect the failure and use the rollback procedure. Install pinned dependencies in the existing environment only when requirements change. Do not run the seed script, recreate the database, overwrite `.env`, or delete the external data directory during updates. Caddy needs no restart for an ordinary application update.
+
+Check public health, `/docs`, a creator-to-response journey and existing response counts after restarting. `/api/v1` alone intentionally returns 404. Health confirms database access, not that every feature has been tested.
+
+## Rollback
+
+For a code-only update with no incompatible schema change, stop the backend and check out the recorded previous commit with `git switch --detach PREVIOUS_FULL_COMMIT_HASH`. Start `typeform.service` again and check health. This keeps responses received since the backup. Reattach `main` deliberately when preparing the next update.
+
+If recovery requires the old database, stop the service and first back up the current database using the procedure above. Restore the selected known-good backup using SQLite's backup API from a read-only backup connection into the live file, with all application database connections closed. Pair it with its matching application revision and verify integrity before starting. Restoring a backup removes answers received after that snapshot; preserve the failed database for recovery. Avoid an untested Alembic downgrade against production data.
+
+## Frontend and automation
+
+Deploy `frontend/` through Vercel with the public API variable above. Verify the deployed revision and smoke-test the public domain after an update; a successful Git push is not proof of a successful deployment.
+
+GitHub Actions already checks tests, types, lint, formatting and builds. For this assignment, Vercel's repository integration and a deliberate SSH backend update are sufficient. Another automated SSH pipeline would require a privileged credential and migration/recovery controls; it is deferred until that need exists. No backend deployment secrets are stored in CI. A release tag should identify a verified submission revision; no tag is required to run the application.
+
+## Verification boundary
+
+The final audit checks HTTPS, CORS, hosted browser journeys, database integrity and data retention across the backend update. VM reboot recovery was reported verified by the owner; the final audit does not reboot the VM. See [testing](TESTING.md) for exact checks and remaining limits. Azure credits are time-limited; hosting is not guaranteed to remain free indefinitely. Keep a database backup before the credit/subscription ends.

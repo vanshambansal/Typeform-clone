@@ -28,6 +28,20 @@ Browser tests use installed Chrome locally, Chromium in CI. They start servers w
 
 ## Hosted verification
 
+Final audit on **2026-12-13**, application commit `501f412`:
+
+| Check | Result |
+| --- | --- |
+| Full Vercel/Azure browser suite | 24/24 passed, including all six implemented bonuses |
+| Additional layout/network review | Workspace, builder, picker, preview, sharing, summary and respondent; no runtime exceptions, failed requests, HTTP 5xx or horizontal page overflow in checked states |
+| Responsive review | Summary at 320, 390, 768 and 1382px; dark creator and mobile respondent inspected |
+| Swagger | Rendered with third-party requests blocked; assets and OpenAPI served by the backend |
+| API readiness/CORS | HTTPS health 200; allowed Vercel origin confirmed |
+| Storage/update | Integrity check passed; pre-existing 3 forms, 14 responses and related-row counts retained across update/restart |
+| Remote CI | [Run 49019390902](https://github.com/vanshambansal/Typeform-clone/actions/runs/49019390902) passed |
+
+VM service/recovery settings and Caddy configuration were inspected. The owner separately verified VM reboot persistence; this audit restarted the API, without rebooting the VM. Test fixtures and the screenshot fixture were removed. Existing sample forms were not edited.
+
 To run the same suite against the deployed services from PowerShell:
 
 ```powershell
@@ -38,7 +52,7 @@ npm run test:e2e
 
 Run from `frontend/`. These overrides skip local server startup. Each mutating journey creates its own synthetic forms and removes only those forms afterwards; existing sample forms are not edited. Unset the variables or open a new terminal before returning to local testing. The suite deliberately tests network/save failures and retries; expected validation/conflict failures are not production outages.
 
-Local test success and hosted test success are recorded separately. Automated tests and viewport review do not prove every possible interaction, pixel identity, load capacity or cross-browser behaviour. Operational checks are in [deployment](DEPLOYMENT.md).
+Automated tests and viewport review do not prove every possible interaction, pixel identity, load capacity or cross-browser behaviour. Operational checks are in [deployment](DEPLOYMENT.md).
 
 ## Continuous integration
 
