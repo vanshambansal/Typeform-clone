@@ -6,7 +6,7 @@ Primary source: the user-provided four-page `Assignment Typeform Clone.pdf`, rec
 
 The brief requires the look and feel of Typeform, not a generic form builder. It explicitly identifies the builder and animated respondent flow as the hardest and most important pieces. The evaluation table provides no numerical weights. AI assistance is encouraged, but the developer must understand every submitted line and explain implementation choices. Copying an existing repository is disqualifying.
 
-Status: implementation authorised and starting. Track verified completion in PROGRESS. Requirement IDs are project tracking aids, not IDs from the assignment.
+Status: required application features implemented locally; hosting/public repository delivery and final comparative visual review remain pending. Track verification in PROGRESS. Requirement IDs are project tracking aids, not IDs from the assignment.
 
 ## Assignment-required scope
 
@@ -15,9 +15,9 @@ Status: implementation authorised and starting. Track verified completion in PRO
 | REQ-01 | Use Next.js with TypeScript, a Python FastAPI/Django backend and SQLite with an original schema. FastAPI is our approved framework choice. | 1 |
 | REQ-02 | Create a form with a title and ordered questions. Add, edit, delete and drag-reorder questions; preserve their definitions and order. | 1-2 |
 | REQ-03 | Support short text, long text, multiple choice, dropdown, email, number, yes/no and rating. Each question supports required and description/help settings. | 1 |
-| REQ-04 | Provide live preview so a creator can inspect the form experience while building it. Preview/save semantics remain to be agreed. | 1 |
+| REQ-04 | Provide live preview so a creator can inspect the form experience while building it. Local canvas plus disposable desktop/mobile respondent preview; no stored preview responses. | 1 |
 | REQ-05 | List creator forms with draft/published status and response count. Create, rename, duplicate and delete forms; persist definitions. | 2 |
-| REQ-06 | Publish/unpublish forms and provide a working shareable public link. Filling a published form requires no login. Publication/editing semantics remain pending. | 1-2 |
+| REQ-06 | Publish/unpublish forms and provide a working shareable public link. Filling a published form requires no login. Immutable publications and explicit draft/publish behaviour are approved. | 1-2 |
 | REQ-07 | Show one question at a time, full-screen, with smooth transitions, Enter/arrow navigation and progress indication. Exact key behaviour must respect question controls. | 2 |
 | REQ-08 | Apply client and server validation, including required answers, email format and numeric values. A valid submission persists and shows a thank-you screen. | 2 |
 | REQ-09 | Show per-form submissions in a table/list, allow full individual-response inspection and provide basic per-question summaries, such as choice counts. Persist responses. | 2 |
@@ -44,7 +44,7 @@ Basic branching, custom themes, CSV export, partial-response/completion-rate tra
 - Prefer customised shadcn/ui, suitable Radix primitives and custom Typeform components, styled with Tailwind; use Sonner for notifications.
 - Keep compatible Node/Python versions and avoid unnecessary dependencies, upgrades and tooling.
 - Use completely free hosting with persistent native SQLite. Verify Railway Free and alwaysdata before choosing; paid hosting and database substitution are not approved.
-- Establish architecture, schema, publication behaviour, API contracts, state ownership and code flow through discussion before application implementation.
+- Architecture, schema, publication behaviour, API contracts, state ownership and code flow were discussed and approved before implementation; material deviations require discussion.
 
 ## Evaluation checklist
 

@@ -15,9 +15,13 @@ Core application implemented locally. Creator workspace, all eight question type
 - Eight browser journeys passed across the current work: creator-to-results, all answer types including zero/false, lost submission acknowledgement, delayed autosave acknowledgement, failed-save recovery/navigation guard, stale-tab conflict, mobile/backwards navigation, and keyboard reorder/duplicate/delete.
 - TypeScript, ESLint, Prettier and Ruff checks passed. The final production build passes. All eight browser journeys passed against the final production build, including preview/route-state refinements.
 
-## Remaining work in this milestone
+## Handoff and next work
 
-Commit the verified frontend increment and documentation/CI handoff. Database hardening and sample data are committed separately. No further core feature implementation is currently pending.
+Backend hardening/sample data and frontend journeys are committed as separate milestones. Setup, architecture walkthrough, requirements, decisions and visual evidence are current. The CI workflow is configured but has not run on GitHub. No further core feature implementation is currently pending; check Git status for any work added after this handoff.
+
+Local review: frontend production server at `http://127.0.0.1:3000`, backend at `http://127.0.0.1:8000` (processes may need restarting in a new environment). Readiness and demo data were rechecked after the final browser run: two forms, thirteen responses. Use README commands to reproduce.
+
+Next: review the application together, restore authenticated reference access for remaining visual comparisons, then evaluate/select free persistent-SQLite hosting and arrange the public repository/deployment. No external publishing is included in the local implementation milestone.
 
 ## External gates
 

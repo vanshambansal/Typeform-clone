@@ -18,6 +18,16 @@ Backend: routers (HTTP), schemas (Pydantic), services (business operations/trans
 
 Frontend: thin App Router pages, workspace/builder/sharing/respondent/results features, shared UI/question controls, shared form types/defaults/validation and one native fetch client. Creator and public shells are independent. Routes: `/`, `/forms/[id]/edit`, `/forms/[id]/share`, `/forms/[id]/results`, `/f/[slug]`.
 
+```mermaid
+flowchart LR
+  Browser[Creator or respondent browser] --> Next[Next.js pages and feature components]
+  Next -->|JSON via native fetch| API[FastAPI routers and Pydantic schemas]
+  API --> Services[Business services and validation]
+  Services -->|SQLAlchemy session / explicit transaction| SQLite[(Native SQLite)]
+```
+
+Implemented entry points: `frontend/src/features/`, `frontend/src/lib/api.ts`, `backend/app/routers/`, `backend/app/services/`, and `backend/app/models/`. The README provides the interview-oriented edit/publish/respond/results walkthrough. Route identity keys reset local form state when navigating between different forms.
+
 ## Database
 
 UUID string identities; browser-generated draft question/option IDs, server-generated form/version/submission IDs. Published/duplicated copies receive fresh IDs. UTC timestamps.

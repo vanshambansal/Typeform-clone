@@ -1,39 +1,132 @@
 # Typeform clone
 
-An SDE full-stack assignment to recreate Typeform's core creator and respondent journeys with close visual and functional similarity. The builder and polished, animated one-question-at-a-time respondent experience are the highest-emphasis parts of the brief.
+A full-stack assignment recreating Typeform?s creator-to-response journey with Next.js/TypeScript, FastAPI and native SQLite. Original application code; customised shadcn/Radix controls and reference-informed layouts.
 
-**Status:** architecture approved; incremental implementation starting. Deployment and exact visual fidelity are not yet verified.
+**Local implementation is functional and verified.** Public GitHub and deployed demo links are pending; no hosted deployment or exact pixel match is claimed.
 
-## Documentation
+## Features
 
-| File | Purpose |
+- Shared creator workspace with search, list/grid views, create, rename, duplicate and confirmed deletion.
+- Eight question types: short/long text, email, number, multiple choice, dropdown, yes/no and rating. Required/help text, inline editing, duplication and pointer/keyboard drag reordering.
+- Serialised autosave with revision checks, failure recovery and retained local edits; live canvas and disposable desktop/mobile respondent preview.
+- Explicit publication, immutable versions, stable share links and closing/reopening without losing responses.
+- Full-screen animated respondent flow with keyboard navigation, backwards answer preservation, progress, client/server validation and retry-safe submission.
+- Response tables, historical response details and version-specific choice/rating/numeric summaries.
+- Explicit, idempotent seed: two published mixed-question forms with 13 sample responses.
+
+## Run locally
+
+Verified with Node **22.18.0**, Python **3.12.5** and npm. Keep those compatible versions. No external service or API key is needed. Run both processes.
+
+Windows PowerShell, from the repository root:
+
+```powershell
+py -3.12 -m venv backend/.venv
+backend/.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt -c backend/requirements.lock
+cd backend
+.venv/Scripts/python.exe -m alembic upgrade head
+.venv/Scripts/python.exe -m scripts.seed
+.venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+In another terminal:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+On Linux/macOS, replace the environment creation/install/backend commands with:
+
+```sh
+python3.12 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt -c backend/requirements.lock
+cd backend
+.venv/bin/python -m alembic upgrade head
+.venv/bin/python -m scripts.seed
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Open [workspace](http://127.0.0.1:3000), [API docs](http://127.0.0.1:8000/docs) or [readiness](http://127.0.0.1:8000/api/v1/health). Start with Customer feedback or Event registration. Seed runs skip existing fixture forms and preserve unrelated work; the application never seeds at startup.
+
+For a production frontend locally, stop the development frontend and run `npm run build`, then `npm run start` from `frontend/`.
+
+## Configuration and persistence
+
+Defaults work locally. Optional examples: [backend/.env.example](backend/.env.example), [frontend/.env.example](frontend/.env.example). Copy an example to `.env` in the corresponding directory if overriding values.
+
+| Setting | Behaviour |
 | --- | --- |
-| [AGENTS.md](AGENTS.md) | Working instructions, engineering and verification standards |
-| [Requirements](docs/REQUIREMENTS.md) | Assignment scope, acceptance criteria and evaluation |
-| [Architecture](docs/ARCHITECTURE.md) | Approved boundaries and outstanding design discussions |
-| [Design system](docs/DESIGN_SYSTEM.md) | Research evidence, visual references and UI verification approach |
-| [Decisions](docs/DECISIONS.md) | Approved technology choices and trade-offs |
-| [Progress](docs/PROGRESS.md) | Current handoff, verification status and next work |
+| `DATABASE_PATH` | Native SQLite file; default `backend/data/typeform.db`. Relative paths resolve against `backend/`. |
+| `CORS_ORIGINS` | Comma-separated frontend origins, no credentials; local defaults include localhost and 127.0.0.1:3000. |
+| `NEXT_PUBLIC_API_BASE_URL` | Browser-accessible API base including `/api/v1`; defaults to http://127.0.0.1:8000/api/v1. Set before a frontend production build. |
 
-## Agreed technology direction
+Run migrations explicitly before serving. Database files and virtual environments are ignored by Git. Stop the backend before copying the database for a simple consistent backup. Keep the deployed database outside replaceable releases on persistent storage; one backend instance initially. Hosting selection and restart/redeployment persistence tests remain pending.
 
-- Frontend: Next.js App Router, React, TypeScript, Tailwind CSS, customised shadcn/ui and appropriate Radix primitives; custom Typeform-specific interfaces.
-- Interaction: Sonner, Motion and dnd-kit; Lucide icons/custom SVG where appropriate.
-- Data and validation: native fetch, TanStack Query, React state/reducers and Zod. Detailed state ownership is pending; Zustand is conditional.
-- Backend: Python, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic and Uvicorn.
-- Storage: native SQLite with an original schema, still to be designed.
-- Tooling: npm, pip/venv, Git/GitHub; focused pytest/HTTPX and Playwright verification; TypeScript, ESLint, Prettier and Ruff checks when configured.
+## Structure and code flow
 
-These are choices, not an installed dependency list. Exact package versions and application structure have not been selected. See [decision details](docs/DECISIONS.md).
+```text
+frontend/src/app/          Thin route pages and separate creator/public layouts
+frontend/src/features/     workspace, builder, sharing, respondent, results
+frontend/src/components/   Shared question presentation and customised UI controls
+frontend/src/lib/          Fetch client, TypeScript contracts/defaults/validation
+backend/app/routers/       HTTP endpoints and request dependencies
+backend/app/schemas/       Pydantic request validation
+backend/app/services/      Business rules and transaction boundaries
+backend/app/models/        Relational definitions and database constraints
+backend/app/validation/    Publication and authoritative answer rules
+backend/migrations/       Explicit Alembic schema history
+backend/scripts/          Opt-in sample data
+```
 
-## Setup and delivery status
+The browser calls FastAPI directly; Next.js has no duplicate business API. For a Node developer, routers play the role of Express route handlers, schemas validate incoming JSON, services perform use cases, and SQLAlchemy sessions handle database work. Synchronous FastAPI handlers suit the synchronous database driver.
 
-Verified local runtimes are Node.js 22.18.0 and Python 3.12.5. The foundation is runnable; creator/respondent business features are being added incrementally.
+Follow these paths to understand the implementation:
 
-Backend (from `backend/`): create/activate a Python virtual environment, install `requirements-dev.txt` with constraints from `requirements.lock`, run `python -m alembic upgrade head`, then `python -m uvicorn app.main:app --reload`. On Windows the project environment interpreter is `.venv\Scripts\python.exe`; on Linux/macOS use `.venv/bin/python`. Health: `http://127.0.0.1:8000/api/v1/health`; API docs: `/docs`. Tests: `python -m pytest`; lint: `ruff check .`.
+1. **Edit:** `builder.tsx` ? reducer ? `use-autosave.ts` ? `lib/api.ts` ? forms router/service ? draft rows/revision. Later acknowledgements cannot replace newer local edits.
+2. **Publish:** flush saves ? expected revision + readiness checks ? fresh immutable question/option copies ? activate version ? stable public URL.
+3. **Answer:** `public-form.tsx` pins its fetched definition ? `form-runner.tsx` + `use-respondent-flow.ts` preserve answers ? server validates stored rules ? one submission transaction. Retry keys recover committed receipts.
+4. **Results:** version filter ? results API ? historical definition/typed answers ? response table, detail and summaries. Draft changes do not rewrite history.
 
-Frontend (from `frontend/`): `npm ci`, then `npm run dev`. Open `http://127.0.0.1:3000`. Checks: `npm run lint`, `npm run typecheck`, `npm run build`. Copy `.env.example` if overriding the API URL. Both processes must run for features requiring persistence.
+Database: `forms` ? `form_versions` ? `questions` ? `question_options`; published versions ? `submissions` ? `answers`. Partial unique indexes enforce one draft/active publication. Composite foreign keys prevent answers or choices from belonging to the wrong version/question. Exactly one typed answer value is stored. See [full schema, contracts and flows](docs/ARCHITECTURE.md).
 
-Approved architecture/schema/API contracts and flows are in [ARCHITECTURE](docs/ARCHITECTURE.md). SQLite defaults to `backend/data/typeform.db`, ignored by Git. Migrations are explicit and the app never automatically wipes or seeds data.
+API prefix `/api/v1`: form CRUD/search; draft GET/PUT; duplicate/publish/unpublish; published versions; public definition/submission; paginated results/detail/summary. Writes use expected revisions where applicable. Errors use `{error:{code,message,field_errors,current_revision?}}`. The interactive API docs show request schemas; the architecture document specifies response envelopes.
 
-Delivery requires a public GitHub repository and hosted working demo. Repository remote and deployment URLs have not been established. Hosting must be completely free with persistent native SQLite storage; Railway Free and alwaysdata are candidates, not approved deployment selections.
+## Verification
+
+From `backend/` (Windows interpreter paths below; use `.venv/bin/python` elsewhere):
+
+```powershell
+.venv/Scripts/python.exe -m pytest
+.venv/Scripts/python.exe -m ruff check .
+.venv/Scripts/python.exe -m ruff format --check .
+```
+
+From `frontend/`:
+
+```sh
+npm run typecheck
+npm run lint
+npm run format:check
+npm run build
+npm run test:e2e
+```
+
+Browser tests use installed Google Chrome locally. They start local servers when needed, use an isolated `backend/data/e2e.db` when starting their own backend, and reuse already-running servers otherwise. Only test-created forms are deleted. CI uses Playwright Chromium. The [GitHub workflow](.github/workflows/verify.yml) installs it and runs these checks; remote CI has not run yet.
+
+Verified: **40 backend tests**, **8 browser journeys**, type/lint/format and production build. Tests cover constraints/migrations, all types, invalid submissions, history, closing/reopening, concurrent revisions/retries, duplication/deletion, summary denominators, seed idempotency, autosave recovery, preview isolation, keyboard reordering and mobile navigation. See [current handoff](docs/PROGRESS.md) for exact limitations. Starlette currently emits a deprecation warning for its HTTPX test adapter; tests pass.
+
+## Assumptions and deliberate limits
+
+- The approved creator is one shared demo workspace without login or data isolation. Everyone can edit/delete forms and view results; use synthetic demonstration data.
+- Old respondents may finish their loaded published version while the form remains open. Closing blocks fresh loads/new submissions, while a retry can retrieve an already-committed receipt.
+- Autosave protection lasts while the editor is mounted. In-app navigation flushes first; browser unload warnings are best effort. No offline drafts, respondent resume or partial submissions.
+- Themes/thank-you customisation, branching, integrations, collaboration, file uploads/payments and CSV export are placeholders/deferred features.
+- Reference-measured workspace/builder styling is implemented; remaining screens and motion timing need further comparison. See [visual evidence](docs/DESIGN_SYSTEM.md).
+
+## Documentation and attribution
+
+[Requirements](docs/REQUIREMENTS.md) ? [Architecture](docs/ARCHITECTURE.md) ? [Design system](docs/DESIGN_SYSTEM.md) ? [Decisions](docs/DECISIONS.md) ? [Progress](docs/PROGRESS.md) ? [Agent instructions](AGENTS.md).
+
+Inter is distributed under its [SIL Open Font License](frontend/public/fonts/OFL.txt), sourced from the [Google Fonts Inter directory](https://github.com/google/fonts/tree/main/ofl/inter). UI primitives/components originate from the [shadcn/ui](https://github.com/shadcn-ui/ui) and [Radix](https://github.com/radix-ui/primitives) projects (MIT); icons use [Lucide](https://github.com/lucide-icons/lucide) (ISC). Typeform?s website, app and official help informed product research; this educational clone is not affiliated with Typeform.
