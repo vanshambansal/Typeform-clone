@@ -10,6 +10,8 @@ Status: local production build verified; hosting, automatic deployment, public p
 | `CORS_ORIGINS` | Backend | Comma-separated allowed public frontend origins |
 | `NEXT_PUBLIC_API_BASE_URL` | Frontend build | Public HTTPS API base ending in `/api/v1` |
 
+The tracked `.env.example` files are templates, not loaded configuration. Without overrides, code defaults support local development. For local overrides, copy the frontend example to `frontend/.env.local` and the backend example to `backend/.env`. On a host, configure these variables in the service environment/settings; a physical dotenv file is optional. Frontend public values are captured at build time, so rebuild after changing the API URL. Runtime environment variables override the backend dotenv file. Both real dotenv paths are already ignored; keep the example templates tracked.
+
 See tracked `.env.example` files. No external API key is required; never commit runtime credentials. Public frontend variables are not secret storage.
 
 From `backend/`, run migrations with the environment's Python: `python -m alembic upgrade head`, then start `python -m uvicorn app.main:app --host 0.0.0.0 --port <assigned-port>`. Use the installed virtual environment interpreter. Run `python -m scripts.seed` explicitly only when sample data is wanted. Never seed/recreate the database at startup.

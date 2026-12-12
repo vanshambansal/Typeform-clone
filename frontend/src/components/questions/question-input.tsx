@@ -92,26 +92,21 @@ export function QuestionInput({
     );
   if (question.type === "long_text")
     return (
-      <>
-        <textarea
-          data-answer-input
-          aria-label="Your answer"
-          aria-invalid={invalid}
-          aria-required={question.required}
-          className="answer-text answer-long"
-          value={typeof value === "string" ? value : ""}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder={
-            question.settings.placeholder ?? "Type your answer here..."
-          }
-          disabled={disabled}
-          maxLength={question.settings.max_length ?? 10000}
-          rows={3}
-        />
-        <span className="answer-hint">
-          Enter for a new line. Ctrl/Cmd + Enter to continue.
-        </span>
-      </>
+      <textarea
+        data-answer-input
+        aria-label="Your answer"
+        aria-invalid={invalid}
+        aria-required={question.required}
+        className="answer-text answer-long"
+        value={typeof value === "string" ? value : ""}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={
+          question.settings.placeholder ?? "Type your answer here..."
+        }
+        disabled={disabled}
+        maxLength={question.settings.max_length ?? 10000}
+        rows={1}
+      />
     );
   if (question.type === "dropdown")
     return (

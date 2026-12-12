@@ -111,14 +111,10 @@
 }
 .answer-long {
   resize: none;
-  min-height: 80px;
+  field-sizing: content;
+  min-height: 50px;
   max-height: 220px;
-}
-.answer-hint {
-  display: block;
-  margin-top: 7px;
-  font-size: 11px;
-  color: #a194aa;
+  overflow-y: auto;
 }
 .answer-choices {
   display: flex;

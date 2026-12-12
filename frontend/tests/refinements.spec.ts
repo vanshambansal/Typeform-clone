@@ -14,6 +14,11 @@ test("creator switches stay inside their tracks and desktop sharing fits", async
   const form = await fixture(request, ["long_text"]);
   await page.setViewportSize({ width: 1382, height: 766 });
   await page.goto(`/forms/${form.id}/edit`);
+  await expect(page.locator(".canvas-answer textarea")).toBeVisible();
+  expect(
+    (await page.locator(".canvas-answer textarea").boundingBox())!.height,
+  ).toBeLessThan(60);
+  await expect(page.locator(".answer-hint")).toHaveCount(0);
   await expect(
     page.getByRole("combobox", { name: "Question mapped to" }),
   ).toHaveCount(0);
@@ -49,6 +54,16 @@ test("creator switches stay inside their tracks and desktop sharing fits", async
       () => document.documentElement.scrollHeight <= innerHeight,
     ),
   ).toBe(true);
+  await page.goto(form.path);
+  const answer = page.getByRole("textbox", {
+    name: "Your answer",
+    exact: true,
+  });
+  await expect(answer).toBeVisible();
+  const emptyHeight = (await answer.boundingBox())!.height;
+  expect(emptyHeight).toBeLessThanOrEqual(60);
+  await answer.fill("First line\nSecond line\nThird line\nFourth line");
+  expect((await answer.boundingBox())!.height).toBeGreaterThan(emptyHeight);
 });
 test.afterEach(async ({ request }) => {
   for (const id of owned.splice(0)) await request.delete(`${api}/forms/${id}`);
