@@ -1,13 +1,11 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowDownUp,
-  ArrowUpRight,
+  ChevronDown,
   Grid2X2,
   LayoutList,
   MoreHorizontal,
   Plus,
-  Sparkles,
   Users,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -29,12 +27,13 @@ export function Workspace() {
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState("updated");
   const { view, changeView } = useWorkspaceView();
   const [action, setAction] = useState<WorkspaceAction | null>(null);
   const [title, setTitle] = useState("");
   const forms = useQuery({
-    queryKey: ["forms", deferredSearch, page],
-    queryFn: () => api.forms(deferredSearch, page),
+    queryKey: ["forms", deferredSearch, page, sort],
+    queryFn: () => api.forms(deferredSearch, page, sort),
     staleTime: 0,
   });
   const mutation = useMutation({
@@ -89,7 +88,8 @@ export function Workspace() {
     <>
       <WorkspaceShell
         search={search}
-        total={forms.data?.total ?? "?"}
+        total={forms.data?.workspace_total ?? "—"}
+        responseCount={forms.data?.total_response_count ?? 0}
         onSearch={(value) => {
           setSearch(value);
           setPage(1);
@@ -114,9 +114,21 @@ export function Workspace() {
             </button>
           </div>
           <div className="workspace-view-controls">
-            <span className="sort-label">
-              <ArrowDownUp size={15} /> Last updated
-            </span>
+            <label className="sort-label">
+              <select
+                aria-label="Sort forms"
+                value={sort}
+                onChange={(event) => {
+                  setSort(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="updated">Last updated</option>
+                <option value="created">Date created</option>
+                <option value="name">Alphabetical</option>
+              </select>
+              <ChevronDown size={15} aria-hidden="true" />
+            </label>
             <div className="view-toggle" role="group" aria-label="Display">
               <button
                 aria-label="List view"
@@ -136,21 +148,6 @@ export function Workspace() {
               </button>
             </div>
           </div>
-        </div>
-        <div className="workspace-intro">
-          <span>
-            <Sparkles size={22} />
-          </span>
-          <div>
-            <strong>Good questions open doors.</strong>
-            <p>
-              Build a form that feels like a conversation. We’ll take care of
-              the answers.
-            </p>
-          </div>
-          <button onClick={() => openAction({ kind: "create" })}>
-            Start creating <ArrowUpRight size={16} />
-          </button>
         </div>
         {forms.isPending ? (
           <LoadingState />

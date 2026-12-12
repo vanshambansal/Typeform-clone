@@ -175,7 +175,8 @@ export function useRespondentFlow(
         return;
       if (target.tagName === "BUTTON") return;
       event.preventDefault();
-      if (last) void submit();
+      if (last && (event.ctrlKey || event.metaKey)) void submit();
+      else if (last) return;
       else navigate(index + 1);
     } else if (
       !["INPUT", "TEXTAREA"].includes(target.tagName) &&

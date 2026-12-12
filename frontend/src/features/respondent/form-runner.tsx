@@ -127,13 +127,13 @@ export function FormRunner({
         className="form-progress-track"
         role="progressbar"
         aria-label="Form progress"
-        aria-valuenow={progressCurrent}
+        aria-valuenow={progressCurrent - 1}
         aria-valuemin={0}
         aria-valuemax={progressTotal}
       >
         <span
           style={{
-            width: `${(progressCurrent / progressTotal) * 100}%`,
+            width: `${((progressCurrent - 1) / progressTotal) * 100}%`,
           }}
         />
       </div>
@@ -165,10 +165,7 @@ export function FormRunner({
             }}
             className="question-stage"
           >
-            <div className="question-number">
-              {index + 1}
-              <ArrowRight size={15} />
-            </div>
+            <div className="question-number">{index + 1}</div>
             <h1 id="question-title">
               {question.title || "Your question goes here"}
               {question.required && <span className="required-star">*</span>}
@@ -227,9 +224,7 @@ export function FormRunner({
                 ) : phase === "uncertain" ? (
                   "Retry submission"
                 ) : last ? (
-                  <>
-                    Submit <Check size={19} />
-                  </>
+                  "Submit"
                 ) : (
                   <>
                     OK <Check size={19} />
@@ -240,7 +235,9 @@ export function FormRunner({
                 <span className="enter-hint">
                   press{" "}
                   <strong>
-                    {question.type === "long_text" ? "Ctrl + Enter" : "Enter ↵"}
+                    {question.type === "long_text" || last
+                      ? "Ctrl + Enter ↵"
+                      : "Enter ↵"}
                   </strong>
                 </span>
               )}

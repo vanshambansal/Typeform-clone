@@ -7,13 +7,35 @@ import {
   Mail,
   Star,
   ThumbsUp,
-  Type,
 } from "lucide-react";
 import { typeDetails, type QuestionType } from "@/lib/forms";
 
+function ShortTextIcon({
+  size = 16,
+  strokeWidth = 1.7,
+}: {
+  size?: number;
+  strokeWidth?: number;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M4 8h16M4 16h9" />
+    </svg>
+  );
+}
+
 const icons = {
   file_upload: Paperclip,
-  short_text: Type,
+  short_text: ShortTextIcon,
   long_text: AlignLeft,
   multiple_choice: List,
   dropdown: ChevronDown,

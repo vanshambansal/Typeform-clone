@@ -11,16 +11,23 @@ import {
 } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
 import { displayAnswer, formatDate } from "@/lib/forms";
+import { ArrowUp, ArrowDown } from "lucide-react";
 export function ResponseDetail({
   id,
   submissionId,
   onClose,
   partial = false,
+  previousId,
+  nextId,
+  onSelect,
 }: {
   id: string;
   submissionId: string | null;
   onClose: () => void;
   partial?: boolean;
+  previousId?: string;
+  nextId?: string;
+  onSelect?: (id: string) => void;
 }) {
   const detail = useQuery({
     queryKey: [partial ? "partial-response" : "response", id, submissionId],
@@ -37,12 +44,30 @@ export function ResponseDetail({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="response-detail">
+      <DialogContent className="response-detail" placement="right">
         <DialogHeader>
+          {!partial && (
+            <div className="response-navigation">
+              <button
+                className="icon-button"
+                aria-label="Previous response"
+                disabled={!previousId}
+                onClick={() => previousId && onSelect?.(previousId)}
+              >
+                <ArrowUp size={17} />
+              </button>
+              <button
+                className="icon-button"
+                aria-label="Next response"
+                disabled={!nextId}
+                onClick={() => nextId && onSelect?.(nextId)}
+              >
+                <ArrowDown size={17} />
+              </button>
+            </div>
+          )}
           <DialogTitle>
-            {partial
-              ? "Partial response · not submitted"
-              : "One response. A new perspective."}
+            {partial ? "Partial response · not submitted" : "Response"}
           </DialogTitle>
           <DialogDescription>
             {detail.data

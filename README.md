@@ -6,12 +6,12 @@ A full-stack assignment recreating Typeform's creator-to-response journey with N
 
 ## Features
 
-- Shared creator workspace with search, list/grid views, create, rename, duplicate and confirmed deletion.
-- Nine question types: short/long text, email, number, multiple choice, dropdown, yes/no, rating and file upload. Required/help text, inline editing, duplication and pointer/keyboard drag reordering.
-- Serialised autosave with revision checks, failure recovery and retained local edits; live canvas and disposable desktop/mobile respondent preview.
+- Shared creator workspace with search, server-side sorting, actual response/completion counts, remembered list/grid views, create, rename, duplicate and confirmed deletion.
+- Nine question types: short/long text, email, number, multiple choice, dropdown, yes/no, rating and file upload. Required/help text, character limits, custom placeholders, inline editing, duplication and pointer/keyboard question/choice drag reordering.
+- Serialised autosave with revision checks, failure recovery and retained local edits; scaled live canvas, resizable outline panels and disposable full-screen desktop/tablet/mobile preview.
 - Explicit publication, immutable versions, stable share links and closing/reopening without losing responses.
 - Full-screen animated respondent flow with keyboard navigation, backwards answer preservation, progress, client/server validation and retry-safe submission.
-- Response tables, historical response details and version-specific choice/rating/numeric summaries.
+- Searchable response tables with resizable columns, right-side historical details with previous/next navigation, publication history and version-specific choice/rating/numeric summaries.
 - All six assignment bonuses: forward-only choice branching, versioned colors/fonts/background, version-specific CSV export, partial responses and tracked completion rate, capped file attachments, and persistent creator dark mode.
 - Custom thank-you screens, valid-answer resume after refresh in the same tab, and remembered workspace list/grid preference.
 - Explicit, idempotent seed: two published mixed-question forms with 13 sample responses.
@@ -89,7 +89,9 @@ Follow these paths to understand the implementation:
 1. **Edit:** `builder.tsx` -> reducer -> `use-autosave.ts` -> `lib/api.ts` -> forms router/service -> draft rows/revision. Later acknowledgements cannot replace newer local edits. Editor re-entry fetches fresh data without replacing mounted edits.
 2. **Publish:** flush saves -> expected revision + readiness checks -> fresh immutable question/option copies, theme/ending and remapped rules -> activate version -> stable public URL.
 3. **Answer:** `public-form.tsx` pins its fetched definition -> `form-runner.tsx` + `use-respondent-flow.ts` preserve answers and compute branches -> server validates stored rules -> one submission/attachment transaction. Retry keys recover committed receipts. `use-progress-save.ts` separately saves valid partial answers to an opaque session.
-4. **Results:** version filter -> results API -> historical definition/typed answers -> table, detail, summaries and CSV. Activity endpoints provide tracked completion counts and partial details. Draft changes do not rewrite history.
+4. **Results:** version filter/search -> results API -> historical definition/typed answers -> table, detail, summaries and CSV. Activity endpoints provide tracked completion counts and partial details. Draft changes do not rewrite history. Views and duration are not tracked and are shown as unavailable.
+
+UI refinements have focused modules: `question-options.tsx` handles choice sorting, `outline-divider.tsx` handles panel resizing, `theme-panel.tsx` edits form appearance, and `publication-history.tsx` reads snapshots. `use-creator-appearance.ts` owns the creator preference, toggled from the Account menu. These reuse the existing API, reducer and autosave rather than introducing additional stores or services.
 
 Eight tables: `forms` -> `form_versions` -> `questions` -> `question_options`; published versions -> `submissions` -> `answers` -> `attachments`, plus `response_sessions` for partial progress. Partial unique indexes enforce one draft/active publication. Composite foreign keys prevent answers or choices from belonging to the wrong version/question. Exactly one typed answer value is stored. See [full schema, contracts and flows](docs/ARCHITECTURE.md).
 
@@ -117,7 +119,7 @@ npm run test:e2e
 
 Browser tests use installed Google Chrome locally. They start local servers when needed, use an isolated `backend/data/e2e.db` when starting their own backend, and reuse already-running servers otherwise. Only test-created forms are deleted. CI uses Playwright Chromium. The [GitHub workflow](.github/workflows/verify.yml) installs it and runs these checks; remote CI has not run yet.
 
-Verified: **52 backend tests**, **16 browser journeys**, type/lint/format and production build. Tests cover constraints and populated migrations, all types, invalid submissions, history, closing/reopening, concurrent revisions/retries, duplication/deletion, summaries, seed idempotency, autosave recovery, preview isolation, keyboard reordering/choice shortcuts, mobile navigation, branches, themes/endings, CSV, partial resume/completion, file download and creator preferences. See [current handoff](docs/PROGRESS.md) for exact limitations. Starlette currently emits a deprecation warning for its HTTPX test adapter; tests pass.
+Verified: **56 backend tests**, **20 production-browser journeys**, type/lint/format and production build. Tests cover constraints and populated migrations, all types, invalid submissions, history, closing/reopening, concurrent revisions/retries, duplication/deletion, summaries, seed idempotency, autosave recovery, preview isolation, pointer/keyboard question and choice reordering, mobile navigation, branches, themes/endings, CSV, partial resume/completion, file download, preferences, text settings, response search, resizing and device preview/restart. See [current handoff](docs/PROGRESS.md) for exact limitations. Starlette currently emits a deprecation warning for its HTTPX test adapter; tests pass.
 
 ## Assumptions and deliberate limits
 
@@ -129,7 +131,7 @@ Verified: **52 backend tests**, **16 browser journeys**, type/lint/format and pr
 - Branching supports equality rules on yes/no, multiple choice and dropdown, jumping forward or to the ending. Publication rejects broken/backward targets; moving a target may require adjusting its rule.
 - Uploads accept one PDF/PNG/JPEG per question, 2 MB each, with at most three upload questions per form. Bytes persist in SQLite; downloads are attachments. Signature checks are basic type checks, not malware scanning. There is no object-storage service.
 - Themes use validated colors, three font choices and solid backgrounds. Integrations, collaboration, payments, multi-workspaces and embed widgets remain explicit Coming Soon controls outside the required scope.
-- Workspace, builder, theme/preview and sharing references were directly inspected; results layout and exact motion timing remain partly inferred. Creator dark mode is our bounded enhancement. See [visual evidence](docs/DESIGN_SYSTEM.md); exact pixel identity is not claimed.
+- Workspace, builder, theme/preview, sharing and empty results were directly inspected; populated results use official Help Centre images. Exact motion timing and every original question state remain unmeasured. Creator dark mode is our bounded enhancement. See [visual evidence](docs/DESIGN_SYSTEM.md); exact pixel identity is not claimed. The original compound Contact Info/Phone screens in the user references are outside the eight required question types.
 
 ## Documentation and attribution
 

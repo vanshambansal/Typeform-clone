@@ -9,6 +9,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { defaultConfig, type FormConfig, type Question } from "@/lib/forms";
+import { ThemePanel } from "./theme-panel";
+import { GripVertical } from "lucide-react";
 
 export function CustomizationDialog({
   panel,
@@ -44,117 +46,39 @@ export function CustomizationDialog({
   return (
     <Dialog
       open={panel !== null}
+      modal={panel !== "design"}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
     >
-      <DialogContent className="customization-dialog">
+      <DialogContent
+        className={
+          panel === "design"
+            ? "customization-dialog design-dialog"
+            : "customization-dialog"
+        }
+        placement={panel === "design" ? "right" : "center"}
+      >
         <DialogHeader>
           <DialogTitle>
-            {panel === "design"
-              ? "Design your form"
-              : panel === "ending"
-                ? "Thank-you screen"
-                : "Question logic"}
+            {panel === "design" ? (
+              <>
+                <GripVertical size={14} aria-hidden="true" /> Design
+              </>
+            ) : panel === "ending" ? (
+              "Thank-you screen"
+            ) : (
+              "Question logic"
+            )}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription
+            className={panel === "design" ? "sr-only" : undefined}
+          >
             Changes autosave to your draft. Publish to update your live form.
           </DialogDescription>
         </DialogHeader>
         {panel === "design" && (
-          <>
-            <div className="theme-presets">
-              <Button
-                variant="outline"
-                onClick={() =>
-                  onConfig({ ...current, theme: defaultConfig.theme })
-                }
-              >
-                Classic
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  onConfig({
-                    ...current,
-                    theme: {
-                      ...current.theme,
-                      background: "#f2f5ed",
-                      question: "#263f2e",
-                      answer: "#386549",
-                      button: "#386549",
-                      button_text: "#ffffff",
-                    },
-                  })
-                }
-              >
-                Botanical
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  onConfig({
-                    ...current,
-                    theme: {
-                      ...current.theme,
-                      background: "#211e26",
-                      question: "#f1edf5",
-                      answer: "#c9b9dc",
-                      button: "#e1d0ef",
-                      button_text: "#211e26",
-                    },
-                  })
-                }
-              >
-                Midnight
-              </Button>
-            </div>
-            {(
-              [
-                ["question", "Question"],
-                ["answer", "Answer"],
-                ["button", "Button"],
-                ["button_text", "Button text"],
-                ["background", "Background"],
-              ] as const
-            ).map(([key, label]) => (
-              <label className="setting-row" key={key}>
-                {label}
-                <input
-                  aria-label={`${label} color`}
-                  type="color"
-                  value={current.theme[key]}
-                  onChange={(event) =>
-                    onConfig({
-                      ...current,
-                      theme: { ...current.theme, [key]: event.target.value },
-                    })
-                  }
-                />
-              </label>
-            ))}
-            <label className="setting-row">
-              Font
-              <select
-                aria-label="Form font"
-                className="compact-select"
-                value={current.theme.font}
-                onChange={(event) =>
-                  onConfig({
-                    ...current,
-                    theme: {
-                      ...current.theme,
-                      font: event.target.value as FormConfig["theme"]["font"],
-                    },
-                  })
-                }
-              >
-                <option value="inter">Inter</option>
-                <option value="system">System</option>
-                <option value="serif">Serif</option>
-              </select>
-            </label>
-          </>
+          <ThemePanel config={current} onChange={onConfig} onClose={onClose} />
         )}
         {panel === "ending" && (
           <>
@@ -239,7 +163,7 @@ export function CustomizationDialog({
             ))}
           </>
         )}
-        <Button onClick={onClose}>Done</Button>
+        {panel !== "design" && <Button onClick={onClose}>Done</Button>}
       </DialogContent>
     </Dialog>
   );

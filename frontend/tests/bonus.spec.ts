@@ -58,6 +58,10 @@ test("themes and ending settings publish, preview stays isolated, and CSV downlo
   await page.getByRole("button", { name: "Design", exact: true }).click();
   await page
     .getByRole("dialog")
+    .getByRole("button", { name: "Gallery", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
     .getByRole("button", { name: "Botanical", exact: true })
     .click();
   await page.getByRole("combobox", { name: "Form font" }).selectOption("serif");
@@ -107,6 +111,7 @@ test("themes and ending settings publish, preview stays isolated, and CSV downlo
     page.getByRole("heading", { name: "You made our day" }),
   ).toBeVisible();
   await page.goto(`/forms/${form.id}/results`);
+  await page.getByRole("button", { name: /^Responses \[/ }).click();
   await expect(page.locator(".responses-table")).toContainText("CSV answer");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export", exact: true }).click();
@@ -207,6 +212,7 @@ test("file questions store an attachment that can be downloaded from results", a
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(page.getByTestId("thank-you")).toBeVisible();
   await page.goto(`/forms/${form.id}/results`);
+  await page.getByRole("button", { name: /^Responses \[/ }).click();
   await page
     .getByRole("button", { name: "View full response", exact: true })
     .click();
@@ -221,8 +227,9 @@ test("creator appearance and workspace display preferences persist", async ({
   page,
 }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Account menu", exact: true }).click();
   await page
-    .getByRole("button", { name: "Toggle dark mode", exact: true })
+    .getByRole("menuitem", { name: "Toggle dark mode", exact: true })
     .click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Grid view", exact: true }).click();

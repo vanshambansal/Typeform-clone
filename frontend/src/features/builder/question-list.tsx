@@ -33,7 +33,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { Question } from "@/lib/forms";
+import { typeDetails, type Question } from "@/lib/forms";
 import { cn } from "@/lib/utils";
 
 interface RowProps {
@@ -86,21 +86,24 @@ function QuestionRow({
         isDragging && "is-dragging",
         invalid && "has-error",
       )}
+      onPointerDown={(event) => listeners?.onPointerDown?.(event)}
+      title="Drag to reorder this question"
     >
       <button
         className="drag-handle"
         aria-label={`Drag question ${index + 1}`}
         {...attributes}
-        {...listeners}
+        onKeyDown={(event) => listeners?.onKeyDown?.(event)}
+        disabled={disabled}
       >
         <GripVertical size={13} />
       </button>
       <button className="outline-question-select" onClick={onSelect}>
         <span
           className="outline-number"
-          style={{ background: selected ? "#c3dff6" : undefined }}
+          style={{ background: typeDetails[question.type].color }}
         >
-          <TypeIcon type={question.type} badge={false} size={14} />
+          <TypeIcon type={question.type} badge={false} size={16} />
           {index + 1}
         </span>
         <span>{question.title || "Your question here"}</span>
@@ -181,26 +184,28 @@ export function QuestionList({
           items={questions.map((question) => question.id)}
           strategy={verticalListSortingStrategy}
         >
-          <div className="outline-list">
-            {questions.map((question, index) => (
-              <QuestionRow
-                key={question.id}
-                question={question}
-                index={index}
-                selected={question.id === selectedId}
-                invalid={errors.has(question.id)}
-                disabled={disabled}
-                first={index === 0}
-                last={index === questions.length - 1}
-                atLimit={questions.length >= 100}
-                onSelect={() => onSelect(question.id)}
-                onDuplicate={() => onDuplicate(question)}
-                onDelete={() => onDelete(question)}
-                onMove={(delta) =>
-                  onReorder(question.id, questions[index + delta].id)
-                }
-              />
-            ))}
+          <div className="outline-scroll creator-scroll">
+            <div className="outline-list">
+              {questions.map((question, index) => (
+                <QuestionRow
+                  key={question.id}
+                  question={question}
+                  index={index}
+                  selected={question.id === selectedId}
+                  invalid={errors.has(question.id)}
+                  disabled={disabled}
+                  first={index === 0}
+                  last={index === questions.length - 1}
+                  atLimit={questions.length >= 100}
+                  onSelect={() => onSelect(question.id)}
+                  onDuplicate={() => onDuplicate(question)}
+                  onDelete={() => onDelete(question)}
+                  onMove={(delta) =>
+                    onReorder(question.id, questions[index + delta].id)
+                  }
+                />
+              ))}
+            </div>
           </div>
         </SortableContext>
       </DndContext>

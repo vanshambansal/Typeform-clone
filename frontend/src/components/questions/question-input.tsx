@@ -37,7 +37,7 @@ function NumberInput({ question, value, onChange, disabled, invalid }: Props) {
       step="any"
       inputMode="decimal"
       value={text}
-      placeholder="Type your answer here…"
+      placeholder={question.settings.placeholder ?? "Type your answer here..."}
       disabled={disabled}
       onChange={(event) => {
         setText(event.target.value);
@@ -83,9 +83,11 @@ export function QuestionInput({
         className="answer-text"
         value={typeof value === "string" ? value : ""}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Type your answer here…"
+        placeholder={
+          question.settings.placeholder ?? "Type your answer here..."
+        }
         disabled={disabled}
-        maxLength={1000}
+        maxLength={question.settings.max_length ?? 1000}
       />
     );
   if (question.type === "long_text")
@@ -99,9 +101,11 @@ export function QuestionInput({
           className="answer-text answer-long"
           value={typeof value === "string" ? value : ""}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Type your answer here…"
+          placeholder={
+            question.settings.placeholder ?? "Type your answer here..."
+          }
           disabled={disabled}
-          maxLength={10000}
+          maxLength={question.settings.max_length ?? 10000}
           rows={3}
         />
         <span className="answer-hint">

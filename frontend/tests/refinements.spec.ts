@@ -1,0 +1,283 @@
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type Page,
+} from "@playwright/test";
+
+const api = "http://127.0.0.1:8000/api/v1";
+const owned: string[] = [];
+test.afterEach(async ({ request }) => {
+  for (const id of owned.splice(0)) await request.delete(`${api}/forms/${id}`);
+});
+async function fixture(
+  request: APIRequestContext,
+  kinds = ["short_text", "email", "multiple_choice"],
+) {
+  const created = await (
+    await request.post(`${api}/forms`, {
+      data: { title: `Visual verification ${Date.now()}` },
+    })
+  ).json();
+  const id = created.form.id;
+  owned.push(id);
+  const questions = kinds.map((type) => ({
+    id: crypto.randomUUID(),
+    type,
+    title: `Question ${type}`,
+    description: "",
+    required: true,
+    settings: {},
+    options:
+      type === "multiple_choice"
+        ? [
+            { id: crypto.randomUUID(), label: "First choice" },
+            { id: crypto.randomUUID(), label: "Second choice" },
+          ]
+        : [],
+  }));
+  const saved = await (
+    await request.put(`${api}/forms/${id}/draft`, {
+      data: { expected_revision: 1, draft: { ...created.draft, questions } },
+    })
+  ).json();
+  const publication = await request.post(`${api}/forms/${id}/publish`, {
+    data: { expected_revision: saved.revision },
+  });
+  expect(publication.ok()).toBe(true);
+  const published = await (
+    await request.get(`${api}/public/forms/${created.form.public_slug}`)
+  ).json();
+  return {
+    id,
+    path: created.form.public_path,
+    slug: created.form.public_slug,
+    questions,
+    published,
+  };
+}
+async function drag(
+  page: Page,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 8, from.y + 8, { steps: 3 });
+  await page.mouse.move(to.x, to.y, { steps: 15 });
+  await page.mouse.up();
+}
+
+test("pointer dragging reorders whole question cards and choices; the outline split resizes", async ({
+  page,
+  request,
+}) => {
+  const form = await fixture(request);
+  await page.goto(`/forms/${form.id}/edit`);
+  const rows = page.locator(".outline-question");
+  await expect(rows).toHaveCount(3);
+  const first = (await rows.nth(0).boundingBox())!;
+  const second = (await rows.nth(1).boundingBox())!;
+  await drag(
+    page,
+    { x: first.x + 130, y: first.y + 24 },
+    { x: second.x + 130, y: second.y + 28 },
+  );
+  const draftUrl = `${api}/forms/${form.id}/draft`;
+  await expect
+    .poll(async () =>
+      (await (await request.get(draftUrl)).json()).draft.questions.map(
+        (q: { id: string }) => q.id,
+      ),
+    )
+    .toEqual([
+      form.questions[1].id,
+      form.questions[0].id,
+      form.questions[2].id,
+    ]);
+  await page
+    .locator(".outline-question-select")
+    .filter({ hasText: "Question multiple_choice" })
+    .click();
+  const option1 = (await page
+    .getByRole("button", { name: "Drag choice 1", exact: true })
+    .boundingBox())!;
+  const option2 = (await page
+    .getByRole("button", { name: "Drag choice 2", exact: true })
+    .boundingBox())!;
+  await drag(
+    page,
+    { x: option1.x + 8, y: option1.y + 8 },
+    { x: option2.x + 8, y: option2.y + 10 },
+  );
+  await expect
+    .poll(async () =>
+      (
+        await (await request.get(draftUrl)).json()
+      ).draft.questions[2].options.map((o: { id: string }) => o.id),
+    )
+    .toEqual([
+      form.questions[2].options[1].id,
+      form.questions[2].options[0].id,
+    ]);
+  const split = page.getByRole("separator", {
+    name: "Resize pages and endings panels",
+  });
+  const before = Number(await split.getAttribute("aria-valuenow"));
+  await split.focus();
+  await split.press("ArrowDown");
+  await expect(split).toHaveAttribute("aria-valuenow", String(before + 5));
+  await expect(page.locator(".save-status")).toHaveText("Saved");
+  await page.reload();
+  await expect(page.locator(".outline-question-select").first()).toContainText(
+    "Question email",
+  );
+});
+
+test("character limits and custom placeholders autosave, preview and publish", async ({
+  page,
+  request,
+}) => {
+  const form = await fixture(request, ["short_text"]);
+  await page.goto(`/forms/${form.id}/edit`);
+  await page
+    .getByRole("button", { name: "Publication history", exact: true })
+    .click();
+  const history = page.getByRole("dialog", {
+    name: "Publication history",
+    exact: true,
+  });
+  await expect(history).toContainText("Version 1");
+  await expect(history).toContainText("Current");
+  await history.getByRole("button", { name: "Close", exact: true }).click();
+  await page
+    .getByRole("switch", { name: "Max characters", exact: true })
+    .click();
+  await page.getByRole("spinbutton", { name: "Maximum characters" }).fill("5");
+  await page
+    .getByRole("switch", { name: "Custom placeholder text", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Placeholder text", exact: true })
+    .fill("Your name");
+  await expect(page.getByPlaceholder("Your name")).toBeVisible();
+  await expect(page.locator(".save-status")).toHaveText("Saved");
+  await page
+    .getByRole("button", { name: "Publish edits", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/share$/);
+  await page.goto(form.path);
+  const input = page.getByRole("textbox", { name: "Your answer", exact: true });
+  await expect(input).toHaveAttribute("placeholder", "Your name");
+  await expect(input).toHaveAttribute("maxlength", "5");
+  await input.fill("Ada");
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.getByTestId("thank-you")).toBeVisible();
+});
+
+test("response search, column resizing and side-panel navigation work together", async ({
+  page,
+  request,
+}) => {
+  const form = await fixture(request, ["short_text"]);
+  for (const name of ["Alpha respondent", "Beta respondent"]) {
+    const response = await request.post(
+      `${api}/public/forms/${form.slug}/responses`,
+      {
+        data: {
+          version_id: form.published.version_id,
+          request_key: crypto.randomUUID(),
+          answers: [
+            {
+              question_id: form.published.definition.questions[0].id,
+              value: name,
+            },
+          ],
+        },
+      },
+    );
+    expect(response.ok()).toBe(true);
+  }
+  await page.goto(`/forms/${form.id}/results`);
+  await expect(
+    page.getByRole("heading", { name: "Form performance", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /^Responses \[/ }).click();
+  await expect(page.locator(".responses-table")).toContainText(
+    "Beta respondent",
+  );
+  await page.getByRole("textbox", { name: "Search responses" }).fill("Alpha");
+  await expect(page.locator(".responses-table tbody tr")).toHaveCount(1);
+  await expect(page.locator(".responses-table")).toContainText(
+    "Alpha respondent",
+  );
+  const column = page.getByRole("separator", { name: "Resize column 1" });
+  await column.focus();
+  await column.press("ArrowRight");
+  await expect(column).toHaveAttribute("aria-valuenow", "240");
+  await page.getByRole("textbox", { name: "Search responses" }).fill("");
+  await expect(page.locator(".responses-table tbody tr")).toHaveCount(2);
+  await page
+    .getByRole("button", { name: "View full response", exact: true })
+    .first()
+    .click();
+  const detail = page.getByRole("dialog");
+  await expect(detail).toContainText("Beta respondent");
+  await page
+    .getByRole("button", { name: "Next response", exact: true })
+    .click();
+  await expect(detail).toContainText("Alpha respondent");
+  await expect(
+    page.getByRole("button", { name: "Previous response", exact: true }),
+  ).toBeEnabled();
+});
+
+test("device previews restart without storing responses and final keyboard submission is explicit", async ({
+  page,
+  request,
+}) => {
+  const form = await fixture(request, ["short_text"]);
+  await page.goto(`/forms/${form.id}/edit`);
+  await page.getByRole("button", { name: "Preview form", exact: true }).click();
+  const preview = page.getByRole("dialog", { name: "Form preview" });
+  const input = preview.getByRole("textbox", {
+    name: "Your answer",
+    exact: true,
+  });
+  await input.fill("Preview answer");
+  await preview
+    .getByRole("button", { name: "Tablet preview", exact: true })
+    .click();
+  await expect(input).toHaveValue("Preview answer");
+  await preview
+    .getByRole("button", { name: "Mobile preview", exact: true })
+    .click();
+  await expect(input).toHaveValue("Preview answer");
+  await preview
+    .getByRole("button", { name: "Restart preview", exact: true })
+    .click();
+  await expect(input).toHaveValue("");
+  expect(
+    (await (await request.get(`${api}/forms/${form.id}/responses`)).json())
+      .total,
+  ).toBe(0);
+  expect(
+    (await (await request.get(`${api}/forms/${form.id}/activity`)).json())
+      .started_count,
+  ).toBe(0);
+  await preview.getByRole("button", { name: "Close", exact: true }).click();
+  await page.goto(form.path);
+  const publicInput = page.getByRole("textbox", {
+    name: "Your answer",
+    exact: true,
+  });
+  await publicInput.fill("Real answer");
+  await publicInput.press("Enter");
+  await expect(publicInput).toBeVisible();
+  await publicInput.press("Control+Enter");
+  await expect(page.getByTestId("thank-you")).toBeVisible();
+  expect(
+    (await (await request.get(`${api}/forms/${form.id}/responses`)).json())
+      .total,
+  ).toBe(1);
+});

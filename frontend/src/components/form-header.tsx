@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ChevronDown } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { Brand } from "./brand";
-import { AppearanceToggle } from "./appearance-toggle";
+import { CreatorAccountControls } from "./creator-account-controls";
 
 export function FormHeader({
   id,
@@ -14,6 +14,7 @@ export function FormHeader({
   children,
   onNavigate,
   onRename,
+  onWorkflow,
 }: {
   id: string;
   title: string;
@@ -21,7 +22,9 @@ export function FormHeader({
   children?: React.ReactNode;
   onNavigate?: (href: string) => void;
   onRename?: () => void;
+  onWorkflow?: () => void;
 }) {
+  const router = useRouter();
   return (
     <header
       className="form-header"
@@ -43,11 +46,26 @@ export function FormHeader({
       }}
     >
       <div className="form-breadcrumb">
-        <Link href="/" aria-label="Back to workspace" className="icon-link">
-          <ArrowLeft size={18} />
+        <Link
+          href="/"
+          aria-label="Back to workspace"
+          className="forms-home-link"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            aria-hidden="true"
+          >
+            <rect x="2" y="4" width="20" height="16" rx="1" />
+            <path d="M17 4v16M6 9h7M6 13h4" />
+          </svg>
+          <span>Forms</span>
         </Link>
-        <Brand compact />
-        <span className="breadcrumb-divider">/</span>
+        <ChevronRight size={16} className="breadcrumb-divider" />
         <button
           className="form-breadcrumb-title"
           onClick={onRename}
@@ -55,12 +73,35 @@ export function FormHeader({
         >
           {title || "Untitled form"}
         </button>
-        <ChevronDown size={12} />
       </div>
       <nav className="form-nav" aria-label="Form navigation">
+        <Link
+          href={`/forms/${id}/edit`}
+          className={cn("form-nav-link", active === "edit" && "is-active")}
+        >
+          Content
+        </Link>
+        <button
+          className="form-nav-placeholder"
+          onClick={() =>
+            onWorkflow
+              ? onWorkflow()
+              : onNavigate
+                ? onNavigate(`/forms/${id}/edit`)
+                : router.push(`/forms/${id}/edit`)
+          }
+          title="Question logic"
+        >
+          Workflow
+        </button>
+        <button
+          className="form-nav-placeholder"
+          onClick={() => toast.info("Integrations are coming soon")}
+        >
+          Connect
+        </button>
         {(
           [
-            ["edit", "Content"],
             ["share", "Share"],
             ["results", "Results"],
           ] as const
@@ -73,16 +114,10 @@ export function FormHeader({
             {label}
           </Link>
         ))}
-        <button
-          className="form-nav-placeholder"
-          onClick={() => toast.info("Integrations are coming soon")}
-        >
-          Connect
-        </button>
       </nav>
       <div className="form-header-actions">
-        <AppearanceToggle />
         {children}
+        <CreatorAccountControls />
       </div>
     </header>
   );

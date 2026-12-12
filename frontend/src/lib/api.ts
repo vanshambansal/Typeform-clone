@@ -86,9 +86,14 @@ function send<T>(path: string, method: string, payload?: unknown) {
 export const api = {
   csvUrl: (id: string, versionId: string) =>
     `${baseUrl}/forms/${id}/export.csv?version_id=${encodeURIComponent(versionId)}`,
-  forms: (search = "", page = 1) =>
-    request<Page<FormSummary>>(
-      `/forms?${new URLSearchParams({ search, page: String(page), page_size: "24" })}`,
+  forms: (search = "", page = 1, sort = "updated") =>
+    request<
+      Page<FormSummary> & {
+        workspace_total: number;
+        total_response_count: number;
+      }
+    >(
+      `/forms?${new URLSearchParams({ search, page: String(page), page_size: "24", sort })}`,
     ),
   create: (title: string) => send<DraftResponse>("/forms", "POST", { title }),
   draft: (id: string) => request<DraftResponse>(`/forms/${id}/draft`),
@@ -156,9 +161,9 @@ export const api = {
     request<SubmissionDetail>(`/forms/${id}/partials/${sessionId}`),
   fileUrl: (id: string, responseId: string, questionId: string) =>
     `${baseUrl}/forms/${id}/responses/${responseId}/files/${questionId}`,
-  responses: (id: string, versionId: string, page = 1) =>
+  responses: (id: string, versionId: string, page = 1, search = "") =>
     request<Page<Submission> & { definition: FormDefinition | null }>(
-      `/forms/${id}/responses?${new URLSearchParams({ ...(versionId ? { version_id: versionId } : {}), page: String(page) })}`,
+      `/forms/${id}/responses?${new URLSearchParams({ ...(versionId ? { version_id: versionId } : {}), page: String(page), search })}`,
     ),
   response: (id: string, responseId: string) =>
     request<SubmissionDetail>(`/forms/${id}/responses/${responseId}`),

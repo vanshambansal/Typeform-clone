@@ -32,7 +32,7 @@ export interface Question {
   title: string;
   description: string;
   required: boolean;
-  settings: { steps?: number };
+  settings: { steps?: number; max_length?: number; placeholder?: string };
   options: QuestionOption[];
   rules?: { value: string | boolean; target: string }[];
 }
@@ -77,6 +77,7 @@ export interface FormSummary {
   active_version_id: string | null;
   active_version_number: number | null;
   response_count: number;
+  completion_rate?: number | null;
   question_count: number;
   created_at: string;
   updated_at: string;
@@ -258,6 +259,9 @@ export function validateAnswer(
         : "Choose a PDF, PNG or JPEG up to 2 MB";
     case "short_text":
     case "long_text": {
+      const maximum = question.settings.max_length;
+      if (typeof value === "string" && maximum && value.length > maximum)
+        return `Use ${maximum} characters or fewer`;
       const result = (
         question.type === "long_text" ? longTextSchema : textSchema
       ).safeParse(value);

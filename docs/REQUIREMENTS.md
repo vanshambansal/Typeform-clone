@@ -6,7 +6,7 @@ Primary source: the user-provided four-page `Assignment Typeform Clone.pdf`, rec
 
 The brief requires the look and feel of Typeform, not a generic form builder. It explicitly identifies the builder and animated respondent flow as the hardest and most important pieces. The evaluation table provides no numerical weights. AI assistance is encouraged, but the developer must understand every submitted line and explain implementation choices. Copying an existing repository is disqualifying.
 
-Status: required application features implemented locally; hosting/public repository delivery and final comparative visual review remain pending. Track verification in PROGRESS. Requirement IDs are project tracking aids, not IDs from the assignment.
+Status: required application features and six bounded bonuses implemented and tested locally; measured visual corrections reviewed. Hosting/public repository delivery and comprehensive pixel/motion parity remain pending. Track verification in PROGRESS. Requirement IDs are project tracking aids, not IDs from the assignment.
 
 ## Assignment-required scope
 
@@ -49,6 +49,8 @@ All four PDF pages were rechecked during the follow-up audit. The user subsequen
 
 Thank-you title/message settings and remembered workspace display are included enhancements. The assignment's required theme/thank-you placeholders have been exceeded by functional settings. Integrations, collaboration, payments, embed widgets and additional workspace management remain explicit Coming Soon controls; they are not additional assignment bonuses.
 
+Additional bounded refinements: whole-card and choice drag sorting with keyboard alternatives, resizable Pages/Endings and results columns, server-side workspace sorting and response search, versioned text limits/placeholders, read-only publication history, full-screen device preview/restart and previous/next response detail. They reuse existing data and services. Compound Contact Info/Phone, paid AI, saved theme libraries and production analytics are not added to assignment scope just because they appear in reference screenshots.
+
 ## User-approved project constraints
 
 - Work incrementally with readable, modular code the developer can explain and modify.
@@ -70,3 +72,19 @@ Thank-you title/message settings and remembered workspace display are included e
 | Code understanding | Developer walkthroughs and ability to modify features independently |
 
 Estimated effort is approximately 24 hours, not a fixed deadline. The actual submission deadline was communicated outside the PDF and is not recorded here.
+
+### Internal evaluator estimate, 2026-12-12
+
+These are subjective engineering estimates using our own weights, not an official rubric, AI-evaluator result or predicted mark. The before column retrospectively assesses the interface the user rejected. UI receives the largest weight because the brief emphasises visual fidelity. Interview understanding requires a developer walkthrough and is not scored here.
+
+| Area | Maximum | Before visual correction | Current local estimate |
+| --- | ---: | ---: | ---: |
+| Functionality and bonuses | 25 | 24 | 24 |
+| Visual identity and interaction quality | 40 | 18 | 31 |
+| Database integrity | 10 | 9 | 9 |
+| Backend/API | 10 | 9 | 9 |
+| Readability and modularity | 10 | 8 | 9 |
+| Public repository and hosted delivery | 5 | 0 | 0 |
+| Total | 100 | 68 | 82 |
+
+Highest-value remaining work: independent developer walkthrough, reference checks for additional original question/validation/scroll states, and the explicitly deferred hosted/public delivery with persistent-storage verification. Current deductions reflect incomplete exact visual/motion evidence, limited cross-browser testing and undelivered hosting; passing local tests does not guarantee external evaluation results.

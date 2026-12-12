@@ -2,9 +2,9 @@
 import {
   ArrowUpRight,
   BarChart3,
-  ChevronRight,
   Copy,
   FileText,
+  Grid2X2,
   Link as LinkIcon,
   MoreHorizontal,
   Settings2,
@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { formatDate, type FormSummary } from "@/lib/forms";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import type { WorkspaceAction } from "./workspace-dialog";
 
 export function FormCollection({
@@ -88,39 +89,63 @@ export function FormCollection({
   return view === "list" ? (
     <div className="form-list">
       <div className="form-list-head">
-        <span>Form</span>
-        <span>Status</span>
+        <span>
+          <span className="sr-only">Form</span>
+        </span>
+        <span>Contacts</span>
         <span>Responses</span>
+        <span>Completed</span>
         <span>Updated</span>
+        <span>Integrations</span>
         <span />
       </div>
-      {forms.map((form, index) => (
+      {forms.map((form) => (
         <div className="form-list-row" key={form.id}>
           <Link className="form-list-name" href={`/forms/${form.id}/edit`}>
-            <span className={`form-avatar tone-${index % 4}`}>
-              <FileText size={21} strokeWidth={1.3} />
-            </span>
+            <span className="form-avatar" aria-hidden="true" />
             <span>
               <strong>{form.title || "Untitled form"}</strong>
-              <small>{form.question_count} questions</small>
+              <small
+                className={cn(
+                  "form-inline-status",
+                  form.is_published && "is-published",
+                )}
+              >
+                <i />
+                {form.is_published ? "Published" : "Draft"}
+              </small>
             </span>
           </Link>
-          <span>
-            <span
-              className={cn(
-                "status-badge",
-                form.is_published && "is-published",
-              )}
-            >
-              <i />
-              {form.is_published ? "Published" : "Draft"}
-            </span>
+          <span
+            className="contact-placeholder"
+            title="Contacts integration is coming soon"
+          >
+            —
           </span>
           <Link className="response-count" href={`/forms/${form.id}/results`}>
             {form.response_count}
-            <ChevronRight size={13} />
           </Link>
-          <span className="updated-date">{formatDate(form.updated_at)}</span>
+          <span
+            className="completion-value"
+            title="Completed responses / tracked starts; historical responses without sessions are excluded"
+          >
+            {form.completion_rate == null ? "—" : `${form.completion_rate}%`}
+          </span>
+          <span className="updated-date" title={formatDate(form.updated_at)}>
+            {new Intl.DateTimeFormat("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            }).format(new Date(form.updated_at))}
+          </span>
+          <button
+            className="integration-button"
+            aria-label={`Integrations for ${form.title}`}
+            title="Connect integrations"
+            onClick={() => toast.info("Integrations are coming soon")}
+          >
+            <Grid2X2 size={18} />
+          </button>
           {menu(form)}
         </div>
       ))}

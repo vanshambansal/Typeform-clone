@@ -1,24 +1,21 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowUpRight,
-  BarChart3,
-  Download,
-  List,
-  RefreshCw,
-} from "lucide-react";
+import { Download, RefreshCw, Search } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { EmptyState, ErrorState, LoadingState } from "@/components/brand";
+import { useDeferredValue, useState } from "react";
+import { ErrorState, LoadingState } from "@/components/brand";
 import { FormHeader } from "@/components/form-header";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import { ResponseTable } from "./response-table";
 import { ResponseDetail } from "./response-detail";
 import { SummaryCards } from "./summary-cards";
 import { PartialResponses } from "./partial-responses";
 import "./results.css";
+
+type ResultsTab = "performance" | "responses" | "summary";
 
 export function Results({ id }: { id: string }) {
   const client = useQueryClient();
@@ -33,12 +30,13 @@ export function Results({ id }: { id: string }) {
     staleTime: 0,
   });
   const [selectedVersion, setSelectedVersion] = useState<string | null>(null);
-  const [tab, setTab] = useState<"responses" | "summary" | "partials">(
-    "responses",
-  );
-  const [selectedPartial, setSelectedPartial] = useState<string | null>(null);
+  const [tab, setTab] = useState<ResultsTab>("performance");
+  const [partial, setPartial] = useState(false);
+  const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
   const [page, setPage] = useState(1);
   const [selectedResponse, setSelectedResponse] = useState<string | null>(null);
+  const [selectedPartial, setSelectedPartial] = useState<string | null>(null);
   const versionId = selectedVersion ?? versions.data?.items[0]?.id ?? "";
   const available = Boolean(versions.data?.items.length);
   const activity = useQuery({
@@ -48,9 +46,9 @@ export function Results({ id }: { id: string }) {
     staleTime: 0,
   });
   const responses = useQuery({
-    queryKey: ["responses", id, versionId, page],
-    queryFn: () => api.responses(id, versionId, page),
-    enabled: available && tab === "responses",
+    queryKey: ["responses", id, versionId, page, deferredSearch],
+    queryFn: () => api.responses(id, versionId, page, deferredSearch),
+    enabled: available && tab === "responses" && !partial,
     staleTime: 0,
   });
   const summary = useQuery({
@@ -63,6 +61,12 @@ export function Results({ id }: { id: string }) {
     for (const key of ["draft", "versions", "responses", "summary", "activity"])
       client.invalidateQueries({ queryKey: [key, id] });
   }
+  function changeTab(next: ResultsTab) {
+    setTab(next);
+    setPage(1);
+    if (next === "summary" && !versionId)
+      setSelectedVersion(versions.data?.items[0]?.id ?? "");
+  }
   if (draft.isPending || versions.isPending) return <LoadingState />;
   if (draft.error || versions.error)
     return (
@@ -71,19 +75,90 @@ export function Results({ id }: { id: string }) {
         retry={refresh}
       />
     );
+  const currentVersion = versions.data.items.find(
+    (version) => version.id === versionId,
+  );
+  const submissionCount = versionId
+    ? (currentVersion?.response_count ?? 0)
+    : draft.data.form.response_count;
+  const responseIds =
+    responses.data?.items.map((response) => response.id) ?? [];
+  const selectedIndex = selectedResponse
+    ? responseIds.indexOf(selectedResponse)
+    : -1;
   let content: React.ReactNode;
-  if (!available)
+  if (tab === "performance") {
     content = (
-      <EmptyState
-        title="Your story is just getting started."
-        description="Publish your form and share its link. Responses will appear here."
-      >
-        <Button asChild>
-          <Link href={`/forms/${id}/edit`}>Back to your form</Link>
-        </Button>
-      </EmptyState>
+      <div className="performance-content">
+        <h1>Form performance</h1>
+        <p>Key metrics that show how your form is doing.</p>
+        <div className="performance-rule" />
+        <h2>At a glance</h2>
+        <div className="performance-metrics">
+          <Metric
+            label="Views"
+            value="—"
+            note="Page views are not tracked in this demo"
+          />
+          <Metric
+            label="Starts"
+            value={String(activity.data?.started_count ?? 0)}
+            note="A start is an answer save or a final submission; previews are excluded"
+          />
+          <Metric label="Submissions" value={String(submissionCount)} />
+          <Metric
+            label="Completion rate"
+            value={
+              activity.data?.completion_rate == null
+                ? "—"
+                : `${activity.data.completion_rate}%`
+            }
+            note="Completed tracked sessions / tracked starts; historical untracked responses are excluded"
+          />
+          <Metric
+            label="Time to complete"
+            value="—"
+            note="Completion duration is not tracked in this demo"
+          />
+        </div>
+        {activity.error && (
+          <ErrorState
+            message={activity.error.message}
+            retry={() => activity.refetch()}
+          />
+        )}
+        <div className="performance-next">
+          <h2>Explore your responses</h2>
+          <p>
+            Read individual answers, review unfinished responses, or see the
+            response summary.
+          </p>
+          <Button variant="outline" onClick={() => changeTab("responses")}>
+            View responses
+          </Button>
+        </div>
+      </div>
     );
-  else if (tab === "partials") {
+  } else if (!available)
+    content = (
+      <ResultsEmpty
+        title="No responses"
+        message="Publish your form and share its link to start collecting responses."
+        id={id}
+      />
+    );
+  else if (tab === "summary")
+    content = summary.isPending ? (
+      <LoadingState />
+    ) : summary.error ? (
+      <ErrorState
+        message={summary.error.message}
+        retry={() => summary.refetch()}
+      />
+    ) : summary.data ? (
+      <SummaryCards summary={summary.data} />
+    ) : null;
+  else if (partial)
     content = activity.isPending ? (
       <LoadingState />
     ) : activity.error ? (
@@ -99,149 +174,123 @@ export function Results({ id }: { id: string }) {
         onSelect={setSelectedPartial}
       />
     ) : null;
-  } else if (tab === "responses") {
-    if (responses.isPending) content = <LoadingState />;
-    else if (responses.error)
-      content = (
-        <ErrorState
-          message={responses.error.message}
-          retry={() => responses.refetch()}
-        />
-      );
-    else if (!responses.data.items.length)
-      content = (
-        <EmptyState
-          title="The first answer is on its way."
-          description="Share your form and start collecting responses."
-        >
-          <Button asChild>
-            <Link href={`/forms/${id}/share`}>Share your form</Link>
-          </Button>
-        </EmptyState>
-      );
-    else
-      content = (
-        <ResponseTable
-          data={responses.data}
-          page={page}
-          onPage={setPage}
-          onSelect={setSelectedResponse}
-        />
-      );
-  } else {
-    if (summary.isPending) content = <LoadingState />;
-    else if (summary.error)
-      content = (
-        <ErrorState
-          message={summary.error.message}
-          retry={() => summary.refetch()}
-        />
-      );
-    else
-      content = summary.data ? <SummaryCards summary={summary.data} /> : null;
-  }
+  else if (responses.isPending) content = <LoadingState />;
+  else if (responses.error)
+    content = (
+      <ErrorState
+        message={responses.error.message}
+        retry={() => responses.refetch()}
+      />
+    );
+  else if (!responses.data.items.length)
+    content = (
+      <ResultsEmpty
+        title={search ? "No matching responses" : "No responses"}
+        message={
+          search
+            ? "Try a different search. Answers are searched across all matching responses."
+            : "Share your form to start collecting data."
+        }
+        id={id}
+      />
+    );
+  else
+    content = (
+      <ResponseTable
+        data={responses.data}
+        page={page}
+        onPage={setPage}
+        onSelect={setSelectedResponse}
+      />
+    );
   return (
     <div className="results-app">
-      <FormHeader id={id} title={draft.data.form.title} active="results">
-        <Button size="sm" variant="outline" asChild>
-          <Link href={`/forms/${id}/share`}>
-            Share form <ArrowUpRight size={14} />
-          </Link>
-        </Button>
-      </FormHeader>
-      <main className="results-main">
-        <div className="results-title">
-          <div>
-            <span className="eyebrow">EVERY ANSWER TELLS A STORY</span>
-            <h1>Your results, at a glance.</h1>
-          </div>
-          <button
-            className="icon-button"
-            aria-label="Refresh results"
-            onClick={refresh}
-          >
-            <RefreshCw size={18} />
-          </button>
-        </div>
-        <div className="results-stat-row">
-          <div>
-            <span>Total responses</span>
-            <strong>
-              {draft.data.form.response_count}
-              <small>across all versions</small>
-            </strong>
-          </div>
-          <div>
-            <span>Completion rate</span>
-            <strong>
-              {activity.data?.completion_rate == null
-                ? "—"
-                : `${activity.data.completion_rate}%`}
-              <small>
-                {activity.data?.completed_count ?? 0} completed /{" "}
-                {activity.data?.started_count ?? 0} tracked starts in this
-                filter
-              </small>
-            </strong>
-          </div>
-          <div>
-            <span>Form status</span>
-            <strong className="stat-status">
-              <i className={draft.data.form.is_published ? "is-live" : ""} />
-              {draft.data.form.is_published
-                ? "Live"
-                : available
-                  ? "Closed"
-                  : "Draft"}
-              <small>
-                {draft.data.form.has_unpublished_changes
-                  ? "Unpublished changes"
-                  : "Your responses are up to date"}
-              </small>
-            </strong>
-          </div>
-        </div>
+      <FormHeader id={id} title={draft.data.form.title} active="results" />
+      <nav className="results-subnav" aria-label="Results views">
+        <button onClick={() => toast.info("Smart Insights are coming soon")}>
+          Smart Insights <span className="feature-badge">◇</span>
+        </button>
+        <button
+          className={cn(tab === "performance" && "is-active")}
+          onClick={() => changeTab("performance")}
+        >
+          Form performance
+        </button>
+        <button
+          className={cn(tab === "summary" && "is-active")}
+          onClick={() => changeTab("summary")}
+        >
+          Response summary
+        </button>
+        <button
+          className={cn(tab === "responses" && "is-active")}
+          onClick={() => changeTab("responses")}
+        >
+          Responses
+          {draft.data.form.response_count
+            ? ` [${draft.data.form.response_count}]`
+            : ""}
+        </button>
+      </nav>
+      <main
+        className={cn(
+          "results-main creator-scroll",
+          tab === "performance" && "is-performance",
+        )}
+      >
         <div className="results-toolbar">
-          <div className="results-tabs">
-            <button
-              className={cn(tab === "partials" && "is-active")}
-              onClick={() => {
-                setTab("partials");
-                setPage(1);
-              }}
-            >
-              Partial responses
-            </button>
-            <button
-              className={cn(tab === "responses" && "is-active")}
-              onClick={() => setTab("responses")}
-            >
-              <List size={16} /> Responses
-            </button>
-            <button
-              className={cn(tab === "summary" && "is-active")}
-              onClick={() => {
-                setTab("summary");
-                if (!versionId)
-                  setSelectedVersion(versions.data.items[0]?.id ?? "");
-              }}
-            >
-              <BarChart3 size={16} /> Summary
-            </button>
-          </div>
+          {tab === "responses" && (
+            <>
+              <div className="response-type-toggle">
+                <button
+                  className={cn(!partial && "is-active")}
+                  onClick={() => {
+                    setPartial(false);
+                    setPage(1);
+                  }}
+                >
+                  Responses
+                </button>
+                <button
+                  className={cn(partial && "is-active")}
+                  onClick={() => {
+                    setPartial(true);
+                    setPage(1);
+                  }}
+                >
+                  Partial responses
+                </button>
+              </div>
+              {!partial && (
+                <label className="results-search">
+                  <Search size={16} />
+                  <input
+                    aria-label="Search responses"
+                    placeholder="Search responses"
+                    maxLength={200}
+                    value={search}
+                    onChange={(event) => {
+                      setSearch(event.target.value);
+                      setPage(1);
+                    }}
+                  />
+                </label>
+              )}
+            </>
+          )}
           <div className="results-filters">
             <label>
               Version
               <select
                 aria-label="Results version"
-                value={versionId}
                 disabled={!available}
+                value={versionId}
                 onChange={(event) => {
                   setSelectedVersion(event.target.value);
                   setPage(1);
                 }}
               >
-                {tab === "responses" && <option value="">All versions</option>}
+                {tab !== "summary" && <option value="">All versions</option>}
                 {versions.data.items.map((version) => (
                   <option key={version.id} value={version.id}>
                     Version {version.version_number}
@@ -251,17 +300,29 @@ export function Results({ id }: { id: string }) {
               </select>
             </label>
             <button
-              className="export-placeholder"
-              disabled={!versionId}
-              title={
-                versionId
-                  ? "Download all responses for this version"
-                  : "Select a version to export"
-              }
-              onClick={() => window.location.assign(api.csvUrl(id, versionId))}
+              className="icon-button"
+              aria-label="Refresh results"
+              title="Refresh results"
+              onClick={refresh}
             >
-              <Download size={15} /> Export
+              <RefreshCw size={17} />
             </button>
+            {tab !== "performance" && (
+              <button
+                className="export-placeholder"
+                disabled={!versionId}
+                title={
+                  versionId
+                    ? "Download all responses for this version (search does not restrict CSV)"
+                    : "Select a version to export"
+                }
+                onClick={() =>
+                  window.location.assign(api.csvUrl(id, versionId))
+                }
+              >
+                <Download size={17} /> Export
+              </button>
+            )}
           </div>
         </div>
         {content}
@@ -270,6 +331,11 @@ export function Results({ id }: { id: string }) {
         id={id}
         submissionId={selectedResponse}
         onClose={() => setSelectedResponse(null)}
+        previousId={
+          selectedIndex > 0 ? responseIds[selectedIndex - 1] : undefined
+        }
+        nextId={selectedIndex >= 0 ? responseIds[selectedIndex + 1] : undefined}
+        onSelect={setSelectedResponse}
       />
       <ResponseDetail
         id={id}
@@ -277,6 +343,42 @@ export function Results({ id }: { id: string }) {
         partial
         onClose={() => setSelectedPartial(null)}
       />
+    </div>
+  );
+}
+
+function Metric({
+  label,
+  value,
+  note,
+}: {
+  label: string;
+  value: string;
+  note?: string;
+}) {
+  return (
+    <div className="performance-metric" title={note}>
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </div>
+  );
+}
+function ResultsEmpty({
+  title,
+  message,
+  id,
+}: {
+  title: string;
+  message: string;
+  id: string;
+}) {
+  return (
+    <div className="results-empty">
+      <h1>{title}</h1>
+      <p>{message}</p>
+      <Button asChild>
+        <Link href={`/forms/${id}/share`}>Share your form</Link>
+      </Button>
     </div>
   );
 }

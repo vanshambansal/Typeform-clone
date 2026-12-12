@@ -257,6 +257,7 @@ test("creator builds, previews, publishes and reads a real response", async ({
   await expect(respondent.getByTestId("thank-you")).toBeVisible();
   await respondent.close();
   await page.getByRole("link", { name: "View results", exact: true }).click();
+  await page.getByRole("button", { name: /^Responses \[/ }).click();
   await expect(page.locator(".responses-table")).toContainText("Ada Lovelace");
   await page
     .getByRole("button", { name: "View full response", exact: true })

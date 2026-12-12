@@ -1,51 +1,52 @@
-# Current handoff
+﻿# Current handoff
 
 Updated: 2026-12-12 (Asia/Calcutta).
 
 ## Current state
 
-Core application and all six bounded assignment bonuses are implemented locally. The user correctly rejected the earlier visual-completion assessment; a measured visual correction and interaction-refinement milestone is now in progress. No new runtime dependencies or Node/Python upgrades were needed. Deployment and public repository publishing are explicitly deferred by the user.
+Required application features and all six bounded bonuses are implemented and verified locally. The user correctly rejected the previous visual-completion assessment; the follow-up now uses measured original layouts rather than approximate font sizes. No new runtime dependencies or Node/Python upgrades were needed. Public GitHub and deployment remain explicitly deferred.
 
-- Creator: shared workspace, search, persisted list/grid preference, create/rename/duplicate/delete, nine question types, inline settings, pointer/keyboard reorder and guarded 100-question limit.
-- Builder: serial revision-checked autosave, failure recovery/navigation guards, fresh editor re-entry without overwriting active edits, live canvas and isolated desktop/mobile preview.
-- Publication: immutable definitions, stable links, versioned theme/ending/branch settings, closing/reopening and historical results integrity.
-- Respondent: keyboard/choice-letter navigation, animated transitions, validation, branching/backtracking, retry-safe submission, valid partial-answer resume in the same tab and capped attachments.
-- Results: version filters, historical detail, summaries, CSV, partial list/detail, tracked completion rate and attachment downloads. Creator dark mode persists.
+- Creator: shared workspace, search/server sorting, real totals, remembered list/grid, form CRUD/duplication, nine question types and guarded 100-question limit.
+- Builder: serial revision-checked autosave/recovery, inline settings, versioned text limits/placeholders, whole-card and choice dragging with keyboard alternatives, resizable outline, scaled canvas, floating Design, read-only publication history and isolated full-screen device preview/restart.
+- Publication: immutable snapshots, stable links, versioned themes/endings/branching, closing/reopening and historical integrity.
+- Respondent: validation, transitions, intermediate Enter and final Ctrl/Cmd+Enter, choice shortcuts, branching/backtracking, retry-safe submission, same-tab valid partial resume and capped attachments.
+- Results: performance/response/summary navigation, version filtering, server-side search, resizable historical columns, right-side details with previous/next within the loaded page, CSV, partials and tracked completion. Views/duration are unavailable rather than fabricated. Creator dark mode persists through the Account menu.
 
-Scope/limits are in REQUIREMENTS and README; database/API/state flow in ARCHITECTURE; reference evidence in DESIGN_SYSTEM. Unsupported integrations, collaboration, payments and embed widgets remain explicit Coming Soon controls.
+Scope and internal evaluator estimate: REQUIREMENTS. Schema/API/state flow: ARCHITECTURE. Measured references and limits: DESIGN_SYSTEM. Setup and entry points: README.
 
 ## Verification
 
-- 56 backend tests passed, including the added workspace sort/totals, completion figures, literal response search before pagination, historical text settings and malformed setting rejection.
-- Previous production baseline: 16 browser journeys passed. Current development run: 18/19 passed; its mobile overflow failure was fixed and the focused mobile/device-preview checks pass. Final production verification of all 20 journeys is pending.
-- TypeScript, ESLint, Prettier, Ruff and production build passed. The final attachment remove/reselection, appearance and mobile checks passed; creator dark-mode headers, outlines and results were also visually reviewed.
-- CI is configured but has not run remotely. Browser checks use local Chrome; mobile tests emulate a viewport. No deployed or exact-pixel verification is claimed.
-- Upstream Starlette emits an HTTPX test-adapter deprecation warning; tests pass. No dependency upgrade was introduced just to hide it.
+- 56 backend tests pass; Ruff check/format pass. Includes sort/totals, response search before pagination, historical text settings, database constraints, concurrency/retries, bonuses and populated migrations.
+- 20 browser journeys passed against the production frontend, including the revised picker. New journeys exercise pointer dragging, text settings/history, search/column resizing/detail navigation and preview isolation/device switching/restart/final shortcut. A mobile overflow found during development was fixed.
+- TypeScript, ESLint, Prettier and production build pass. Desktop references were compared at 1382 x 766; narrow creator/picker and public states at 390 x 844. Dark creator workspace/builder reviewed. Two focused creator/mobile production journeys also passed after spacing corrections.
+- Local review uses installed Chrome; mobile is viewport emulation, not real-device/Safari verification. CI is configured but has not run remotely. Exact pixel identity and complete original animation timings are not claimed.
+- Starlette's HTTPX test-adapter deprecation warning remains upstream; no routine upgrade to hide it.
 
-Migrations 0002/0003 were applied locally with a pre-migration database backup; existing user-edited demo forms/responses were preserved. A backend restart verified readiness and retained both local demo forms with 15 responses. Fresh seed defaults are two published forms/13 responses; do not reset local data to match fixtures.
+The local data check after test cleanup showed three user forms and 16 responses. Preserve them; never reset/reseed to match the fresh seed (two forms/13 responses). Migrations 0002/0003 were previously applied with backup. A stale reload worker once served an older API; a clean non-reloading backend restart resolved it.
 
-## Work and next steps
+## Milestones and next work
 
-Backend milestones: `31986bb` (versioned customization/branching/CSV), `1bfd4cf` (sessions/attachments), and `6fba894` (incomplete-draft validation, malformed uploads and populated migration safety). The frontend milestone groups bonus integrations, correctness repairs, reference-based styling, regression journeys and related documentation. Routine documentation is not committed separately.
+Backend: `31986bb` versioned customization/branching/CSV, `1bfd4cf` sessions/attachments, `6fba894` validation and migration safety, `f4aa3b0` search/sorting/text settings. Frontend `a594fd9` established bonus workflows; the current visual/interaction milestone groups related source, tests and docs. No standalone housekeeping commit or push.
 
-Local review uses the production frontend at `http://127.0.0.1:3000` and backend at `http://127.0.0.1:8000`; processes may need restarting in a new session. Use README commands. Next: review the application with the developer and walk through edit -> autosave -> publish -> respond -> results; arrange repository/hosting only when requested.
+Local review: frontend http://127.0.0.1:3000, backend http://127.0.0.1:8000. Both are production-style non-reloading processes for final verification; restart with README commands in a new session. Next useful step: developer walkthrough of edit -> autosave -> publish -> respond -> results, then additional reference states if needed. Arrange repository/hosting only when requested.
 
-Current refinement work: reference-based header/workspace/outline/settings, scaled canvas typography, floating Design panel, full-screen device preview, respondent sizing/progress/explicit final shortcut, Results navigation/table/detail, whole-card and choice dragging, panel/column resizing, text settings, search and sorting. Backend contracts/tests are verified; frontend final checks, documentation and coherent commits are pending. A development reload watcher once left an older API schema serving requests; a clean non-reloading backend restart resolved it.
+## Reference account and tools
 
-## Reference-account incident and access
+During earlier authorised draft inspection, opening original Share automatically published it, exceeding the user's draft-only permission. This was disclosed; public access was closed and independently verified. Publication history remains. No reference responses were submitted and no other forms were touched. Never treat this as restored to never-published.
 
-During authorised inspection of the empty reference draft, opening the original Share tab automatically published it. This exceeded the user's draft-only permission. The incident was disclosed immediately. Public response access was closed through the original settings, then a fresh unauthenticated page verified the form-closed message. No responses were submitted and no other forms were touched. Publication history remains; this is not restored to a never-published draft.
+The latest reference work was read-only. Chrome DevTools works. Automatic approval review blocked opening Preview/Design because it could not establish that those controls were non-mutating; the user manually opened Preview, Design and Add content, allowing inspection without bypassing the block. Original empty results and official populated Help Centre images resolved the earlier results-reference gap. No additional reference interaction is currently required from the user.
 
-Chrome DevTools reconnected and authenticated workspace/builder/design/preview/sharing references were inspected. Further original results capture was blocked by automatic approval-review usage quota, not a safety finding. Do not bypass that block through another browser channel. Local browser verification remains available. Future original-account inspection must remain read-only.
+Chrome screenshot attachment works; saving its screenshot directly into this repository was rejected by the MCP's separate allowed-root configuration. Local Playwright screenshots work and are ignored inspection artifacts, not a committed golden-image suite. No additional MCP or paid tool is required.
 
-## Delivery and operational limits
+## Delivery and deliberate limits
 
-- No remote repository, push or deployment exists. Free persistent native-SQLite hosting selection and restart/redeployment storage checks remain deferred; Railway Free/alwaysdata are candidates, not approvals.
-- Shared creator has no login/data isolation. Use synthetic data in any hosted demonstration.
-- Resume is acknowledged valid progress in the same tab/session, not offline or cross-device recovery. A tracked start means save/final-submit, not page view; legacy responses are excluded from the tracked denominator.
-- Uploads: PDF/PNG/JPEG, 2 MB/file, at most three upload questions/form. SQLite bytes and answers commit together; partial payloads are cleared on completion.
-- Exact original results appearance, complete motion measurements and real cross-browser/device verification remain limits, not completed claims.
+- No remote repository, push or hosted demo. Free persistent native-SQLite hosting remains provisional; Railway Free/alwaysdata are candidates, not approved deployment choices.
+- Shared creator has no login/isolation. Use synthetic demo data for public delivery.
+- Resume restores acknowledged valid answers in the same tab; no offline/cross-device guarantee. Tracked starts mean answer-save/final-submit, not page views; unknown historical starts are excluded.
+- Uploads: PDF/PNG/JPEG, 2 MB/file, at most three upload questions/form. SQLite bytes/answers commit atomically; completed sessions clear partial payloads.
+- Compound Contact Info/Phone, saved-theme libraries, paid AI, integrations, collaboration, payments and advanced structure types remain outside the implemented scope. Placeholders identify unsupported controls. All eight required types plus file upload are functional.
+- Exact original icon variants, every question/error/scroll state, motion timing and real cross-browser parity remain open visual-verification limits. See DESIGN_SYSTEM rather than claiming identical pixels.
 
 ## Resume
 
-Read AGENTS, inspect Git/working tree and PROGRESS, then follow README and the relevant architecture/design section. Never wipe/reseed automatically. Meaningful commits include their related tests and docs; committing does not authorise pushing or deployment.
+Read AGENTS, inspect Git/working tree and this handoff, then README and the relevant design/architecture section. Meaningful commits include related tests/docs; committing never authorises pushing or deployment.

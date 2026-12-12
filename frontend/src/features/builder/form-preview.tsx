@@ -1,6 +1,6 @@
 "use client";
 
-import { Monitor, Smartphone } from "lucide-react";
+import { Monitor, Smartphone, Tablet, RotateCcw, X } from "lucide-react";
 import { useState } from "react";
 import {
   Dialog,
@@ -21,7 +21,10 @@ export function FormPreview({
   onClose: () => void;
   initiallyMobile?: boolean;
 }) {
-  const [mobile, setMobile] = useState(initiallyMobile);
+  const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">(
+    initiallyMobile ? "mobile" : "desktop",
+  );
+  const [restart, setRestart] = useState(0);
   return (
     <Dialog
       open
@@ -29,33 +32,69 @@ export function FormPreview({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="preview-dialog">
+      <DialogContent
+        className="preview-dialog"
+        placement="right"
+        showCloseButton={false}
+      >
         <DialogTitle className="sr-only">Form preview</DialogTitle>
         <DialogDescription className="sr-only">
           Try your form. Preview responses are never recorded.
         </DialogDescription>
         <header className="preview-header">
-          <strong>Preview</strong>
-          <span>No responses will be collected</span>
-          <div className="preview-toggle">
+          <div className="preview-controls">
             <button
-              aria-label="Desktop preview"
-              aria-pressed={!mobile}
-              onClick={() => setMobile(false)}
+              className="icon-button"
+              aria-label="Close"
+              title="Close preview"
+              onClick={onClose}
             >
-              <Monitor size={17} />
+              <X size={18} />
             </button>
+            <span className="header-divider" />
+            <div className="preview-toggle">
+              <button
+                aria-label="Desktop preview"
+                aria-pressed={device === "desktop"}
+                onClick={() => setDevice("desktop")}
+              >
+                <Monitor size={17} />
+              </button>
+              <button
+                aria-label="Tablet preview"
+                aria-pressed={device === "tablet"}
+                onClick={() => setDevice("tablet")}
+              >
+                <Tablet size={17} />
+              </button>
+              <button
+                aria-label="Mobile preview"
+                aria-pressed={device === "mobile"}
+                onClick={() => setDevice("mobile")}
+              >
+                <Smartphone size={17} />
+              </button>
+            </div>
+            <span className="header-divider" />
             <button
-              aria-label="Mobile preview"
-              aria-pressed={mobile}
-              onClick={() => setMobile(true)}
+              className="icon-button"
+              aria-label="Restart preview"
+              title="Restart preview"
+              onClick={() => setRestart((value) => value + 1)}
             >
-              <Smartphone size={17} />
+              <RotateCcw size={18} />
             </button>
           </div>
         </header>
-        <div className={cn("preview-viewport", mobile && "is-mobile")}>
+        <div
+          className={cn(
+            "preview-viewport",
+            device === "mobile" && "is-mobile",
+            device === "tablet" && "is-tablet",
+          )}
+        >
           <FormRunner
+            key={restart}
             definition={definition}
             preview
             onSubmit={async () => {}}

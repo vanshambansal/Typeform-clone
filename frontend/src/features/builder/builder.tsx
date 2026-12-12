@@ -4,23 +4,28 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Check,
   ChevronDown,
-  CircleHelp,
   CloudOff,
-  Eye,
+  Play,
+  Accessibility,
   History,
+  Languages,
+  Settings,
+  Users,
+  PanelRightClose,
+  Rows2,
   LoaderCircle,
+  Link as LinkIcon,
   Monitor,
   Palette,
   Plus,
-  Settings2,
   Smartphone,
-  Sparkles,
 } from "lucide-react";
-import { useCallback, useReducer, useState } from "react";
+import { useCallback, useReducer, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { EmptyState, ErrorState, LoadingState } from "@/components/brand";
 import { FormHeader } from "@/components/form-header";
+import { CreatorAssistantPlaceholder } from "@/components/creator-account-controls";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -45,6 +50,8 @@ import { QuestionCanvas } from "./question-canvas";
 import { QuestionList } from "./question-list";
 import { QuestionPicker } from "./question-picker";
 import { QuestionSettings } from "./question-settings";
+import { OutlineDivider } from "./outline-divider";
+import { PublicationHistory } from "./publication-history";
 import { useAutosave } from "./use-autosave";
 import { CustomizationDialog } from "./customization-dialog";
 
@@ -78,11 +85,13 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
     initial.draft.questions[0]?.id ?? null,
   );
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [outlineSplit, setOutlineSplit] = useState(63);
   const [panel, setPanel] = useState<"design" | "ending" | "logic" | null>(
     null,
   );
   const [preview, setPreview] = useState<FormDefinition | null>(null);
   const [mobile, setMobile] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
@@ -209,6 +218,7 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
   return (
     <div className="builder-app">
       <FormHeader
+        onWorkflow={() => setPanel("logic")}
         id={id}
         title={draft.title}
         active="edit"
@@ -236,6 +246,8 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
         </span>
         <Button
           size="sm"
+          variant="outline"
+          className="publish-button"
           disabled={busy}
           onClick={() =>
             form.is_published &&
@@ -245,13 +257,30 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
               : void publish()
           }
         >
-          {busy ? <LoaderCircle className="animate-spin" size={14} /> : null}
+          {busy ? (
+            <LoaderCircle className="animate-spin" size={14} />
+          ) : (
+            <Play size={17} />
+          )}
           {form.is_published
             ? form.has_unpublished_changes || autosave.dirty
               ? "Publish edits"
               : "Share"
             : "Publish"}
         </Button>
+        <button
+          className="header-copy-link"
+          aria-label="Copy form link"
+          title="Copy form link"
+          onClick={() =>
+            navigator.clipboard
+              .writeText(`${location.origin}${form.public_path}`)
+              .then(() => toast.success("Form link copied"))
+              .catch(() => toast.info("Open Share to copy your form link"))
+          }
+        >
+          <LinkIcon size={18} />
+        </button>
       </FormHeader>
       {autosave.error && (
         <div className="save-error-banner" role="alert">
@@ -275,10 +304,18 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
         </div>
       )}
       <div className="builder-layout">
-        <aside className="builder-outline">
+        <aside
+          className="builder-outline"
+          style={
+            {
+              "--outline-pages-grow": outlineSplit,
+              "--outline-endings-grow": 100 - outlineSplit,
+            } as CSSProperties
+          }
+        >
           <div className="outline-mode">
             <span>
-              <Monitor size={16} /> Universal mode
+              <Rows2 size={16} /> Universal mode
             </span>
             <ChevronDown size={16} />
           </div>
@@ -295,6 +332,7 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
               dispatch({ type: "reorder", active, over })
             }
           />
+          <OutlineDivider value={outlineSplit} onChange={setOutlineSplit} />
           <section className="outline-endings">
             <h2>
               Endings{" "}
@@ -313,10 +351,7 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
               Thank you
             </button>
           </section>
-          <div className="outline-tip">
-            <Sparkles size={16} />
-            <span>Good questions. Great conversations.</span>
-          </div>
+          <CreatorAssistantPlaceholder />
         </aside>
         <section className="builder-center">
           <div className="builder-toolbar">
@@ -346,15 +381,32 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
               className="toolbar-icon"
               onClick={() => setPreview(structuredClone(draft))}
             >
-              <Eye size={19} />
+              <Play size={19} />
             </button>
             <span className="toolbar-divider" />
             <button
+              aria-label="Accessibility options"
+              className="toolbar-icon"
+              onClick={() =>
+                toast.info("Accessibility review tools are coming soon")
+              }
+            >
+              <Accessibility size={18} />
+            </button>
+            <button
               aria-label="Publication history"
               className="toolbar-icon"
-              onClick={() => void navigate(`/forms/${id}/results`)}
+              onClick={() => setHistoryOpen(true)}
             >
               <History size={18} />
+            </button>
+            <button
+              aria-label="Languages"
+              className="toolbar-icon"
+              title="Languages"
+              onClick={() => toast.info("Multiple languages are coming soon")}
+            >
+              <Languages size={18} />
             </button>
             <button
               aria-label="Form settings"
@@ -363,18 +415,27 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
                 toast.info("Additional form settings are coming soon")
               }
             >
-              <Settings2 size={18} />
+              <Settings size={18} />
             </button>
             <button
-              aria-label="Builder help"
-              className="toolbar-icon toolbar-help"
+              aria-label="Sync to contacts"
+              className="toolbar-sync"
+              onClick={() => toast.info("Contact syncing is coming soon")}
+            >
+              <Users size={18} /> <span>Sync to contacts</span>
+            </button>
+            <span className="toolbar-divider" />
+            <button
+              aria-label="Question settings help"
+              className="toolbar-icon"
+              title="Edit question settings in the right panel"
               onClick={() =>
                 toast.info(
-                  "Edit your question in the canvas. Your draft saves automatically; publish when you’re ready.",
+                  "Select a question to edit its settings in the right panel",
                 )
               }
             >
-              <CircleHelp size={18} />
+              <PanelRightClose size={18} />
             </button>
           </div>
           {selected ? (
@@ -430,6 +491,7 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
         onSelect={add}
       />
       <CustomizationDialog
+        key={panel ?? "closed"}
         panel={panel}
         config={draft.config}
         question={selected}
@@ -445,6 +507,11 @@ function BuilderEditor({ initial }: { initial: DraftResponse }) {
           onClose={() => setPreview(null)}
         />
       )}
+      <PublicationHistory
+        id={id}
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+      />
       <Dialog
         open={confirmation !== null}
         onOpenChange={(open) => {
