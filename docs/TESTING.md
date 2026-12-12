@@ -26,6 +26,8 @@ Release regression checks verify fresh visitors start light even with a dark OS 
 
 Browser tests use installed Chrome locally, Chromium in CI. They start servers when needed and reuse existing local servers otherwise. When starting their own backend they use `backend/data/e2e.db`; only their own test forms are deleted. For production verification, build and start the frontend before running the suite. Chrome viewport emulation is not real mobile/Safari testing.
 
+The keyboard-reorder journey waits for accessible drag activation and collision/target announcements before dropping, then checks the persisted question IDs/order. This avoids sending arrow/drop keys before the asynchronous keyboard sensor is ready. The synchronised journey passed 10 consecutive runs using the CI-pinned Chromium engine, without retries or extended timeouts; the suite still contains 24 distinct journeys.
+
 ## Hosted verification
 
 Hosted verification on **2026-12-13**: initial primary audit at `501f412`, refreshed primary and backup checks for application revision `e00cf13`.

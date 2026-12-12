@@ -129,7 +129,14 @@ test("builder duplicates, deletes and keyboard-reorders questions with stable id
   });
   await handle.focus();
   await handle.press("Space");
+  // Wait for keyboard activation and collision measurement before moving.
+  const announcement = page
+    .getByRole("status")
+    .filter({ hasText: "droppable area" });
+  await expect(handle).toHaveAttribute("aria-pressed", "true");
+  await expect(announcement).toContainText(`droppable area ${original[0].id}.`);
   await handle.press("ArrowDown");
+  await expect(announcement).toContainText(`droppable area ${original[1].id}.`);
   await handle.press("Space");
   await expect
     .poll(async () =>
