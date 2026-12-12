@@ -1,0 +1,237 @@
+.sharing-app {
+  min-height: 100dvh;
+  background: #f7f7f8;
+}
+.sharing-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 50px 45px 35px;
+}
+.sharing-heading h1 {
+  font-size: 38px;
+  font-weight: 400;
+  letter-spacing: -1.3px;
+  line-height: 1.2;
+  margin: 17px 0 13px;
+  color: #3c323e;
+}
+.sharing-heading > p {
+  color: #655d67;
+  font-size: 13px;
+}
+.sharing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  gap: 25px;
+  margin-top: 34px;
+}
+.share-card {
+  background: white;
+  border: 1px solid #e9e5ee;
+  border-radius: 13px;
+  padding: 30px;
+}
+.share-card-title {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  margin-bottom: 33px;
+}
+.share-link-icon {
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+  background: #f0e9f7;
+  color: #8e6ca5;
+  display: grid;
+  place-items: center;
+}
+.share-card h2 {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+  margin-bottom: 3px;
+}
+.share-card-title p {
+  color: #655d67;
+  font-size: 11px;
+}
+.share-link-label {
+  font-size: 11px;
+  color: #655d67;
+  display: block;
+  margin-bottom: 9px;
+}
+.share-link-field {
+  display: flex;
+  border: 1px solid #ded7e5;
+  background: #faf8fc;
+  border-radius: 7px;
+  padding: 5px;
+  gap: 5px;
+}
+.share-link-field input {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  padding: 6px 7px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: #655d67;
+}
+.share-link-field button {
+  font-size: 11px;
+  height: 32px;
+  padding-inline: 10px;
+}
+.publication-status {
+  display: flex;
+  gap: 10px;
+  padding: 20px 0 0;
+  color: #655d67;
+}
+.publication-status > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.publication-status strong {
+  font-weight: 500;
+  font-size: 12px;
+}
+.publication-status p {
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 5px;
+  color: #655d67;
+}
+.publication-status.is-live {
+  color: #54826d;
+}
+.share-actions {
+  display: flex;
+  gap: 10px;
+  margin: 25px 0;
+}
+.share-actions button,
+.share-actions a {
+  font-size: 12px;
+}
+.share-tip {
+  display: flex;
+  gap: 9px;
+  padding: 17px 0 5px;
+  border-top: 1px solid #eee9f3;
+  color: #655d67;
+  font-size: 10px;
+  line-height: 1.8;
+}
+.share-tip > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.close-form-link {
+  border: 0;
+  background: none;
+  color: #655d67;
+  font-size: 10px;
+  text-decoration: underline;
+  padding: 10px 0 0;
+}
+.share-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  padding: 35px 20px;
+  border-radius: 13px;
+  background: #e9e1f0;
+  color: #6c557d;
+}
+.share-art-orbit {
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  border: 1px solid #bba8cd;
+  opacity: 0.35;
+  position: absolute;
+  right: -200px;
+  top: -40px;
+}
+.share-art-orbit.second {
+  right: auto;
+  left: -250px;
+  top: auto;
+  bottom: -70px;
+  width: 380px;
+  height: 380px;
+}
+.share-art-icon {
+  width: 77px;
+  height: 77px;
+  background: #f4eef8;
+  border-radius: 23px;
+  display: grid;
+  place-items: center;
+  transform: rotate(-8deg);
+  margin-bottom: 24px;
+  box-shadow: 0 8px 25px #69507d09;
+}
+.share-art-label {
+  font-size: 8px;
+  letter-spacing: 1.1px;
+  color: #655d67;
+}
+.share-art h2 {
+  font-family: var(--font-form), Inter, sans-serif;
+  font-weight: 400;
+  font-size: 30px;
+  letter-spacing: -0.9px;
+  line-height: 1.2;
+  margin: 18px 0 14px;
+}
+.share-art p {
+  font-size: 11px;
+  line-height: 1.9;
+  color: #655d67;
+}
+.share-art-bottom {
+  margin-top: 25px;
+  font-size: 9px;
+  color: #655d67;
+}
+.sharing-footer {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  color: #655d67;
+  margin-top: 27px;
+  font-size: 10px;
+}
+@media (max-width: 800px) {
+  .sharing-content {
+    padding: 35px 20px;
+  }
+  .sharing-heading h1 {
+    font-size: 31px;
+  }
+  .sharing-grid {
+    grid-template-columns: 1fr;
+  }
+  .share-art {
+    min-height: 270px;
+  }
+  .share-art h2 br {
+    display: none;
+  }
+  .share-card {
+    padding: 23px;
+  }
+  .sharing-footer {
+    font-size: 9px;
+    align-items: center;
+  }
+}

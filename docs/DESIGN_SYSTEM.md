@@ -2,18 +2,28 @@
 
 ## Evidence and limitations
 
-Initial research has been completed, but this is not a measured reproduction specification. Reference sources:
+Initial research and authenticated inspection have been completed. Reference sources:
 
 - [Typeform website](https://www.typeform.com/): public product presentation; marketing pages are not authenticated-app layout specifications.
-- [Typeform application](https://admin.typeform.com/): authenticated application reference. The earlier browser session redirected to login; current private workspace, builder and results screens have not been fully directly verified.
+- [Typeform application](https://admin.typeform.com/): user signed into a dedicated reference context and explicitly authorised using its empty New form draft. Workspace, question picker and short-text builder have now been directly inspected; results/publishing remain to inspect. No reference form will be published without separate authorisation.
 - [Typeform Help Centre](https://help.typeform.com/): official workflow and feature documentation. Documentation descriptions do not establish exact current pixels or motion.
 - Assignment PDF: requires close UI/UX similarity and the one-question-at-a-time respondent flow; see [requirements](REQUIREMENTS.md).
 
-Do not describe inferred private layouts, fonts, dimensions, colours or animation timings as inspected facts. Exact app font families, tokens and screen measurements are still pending reference capture. No authenticated reference screenshots or approved visual baselines are stored in this repository yet.
+Do not describe uninspected layouts/interaction timings as facts. Direct measurements below guide implementation; final comparative acceptance remains pending.
+
+## Direct measurements (2026-12-12, 1440 x 709 CSS viewport)
+
+- Creator system font: -apple-system/BlinkMacSystemFont/Segoe UI/Roboto/Helvetica Neue, base 14px.
+- Builder header: 56px high. Outer gutters: 16px. Left outline: 256px; contextual settings: approximately 256px; flexible central canvas.
+- Workspace uses a pale gray modular shell and a default list view with grid toggle. Heading: 24px, normal weight.
+- Creator panels/navigation: rgb(247,247,248), rounded surfaces; primary dark control: rgb(60,50,62); secondary text rgb(101,93,103).
+- Builder form content uses Inter: question prompt 26px, rgb(42,34,43); description 18px, rgb(84,77,84). Use openly licensed Inter, not proprietary font files.
+- Picker is a large rounded dialog with Search and grouped Contact info, Choice, Rating & ranking, Text & Video, Other, and form-structure choices. Implement our supported subset in these groups; unsupported items are clearly unavailable.
+- Actual Content/Workflow/Connect navigation, Add content toolbar, Pages outline and separate Endings region were observed. AI creation, billing and paid controls are outside our functional scope.
 
 ## Research conclusions and approved direction
 
-The essential journey is creator form management -> builder/question configuration -> preview -> publication/share link -> public answering -> submitted responses and summaries. Its required behaviour is captured in REQ-02 through REQ-10; its technical implementation is still undecided.
+The essential journey is creator form management -> builder/question configuration -> preview -> publication/share link -> public answering -> submitted responses and summaries. Its required behaviour is captured in REQ-02 through REQ-10; the approved implementation is in ARCHITECTURE.
 
 Use customised shadcn/ui and appropriate Radix primitives for common controls such as dialogs, menus, switches, tooltips and popovers. Compose the workspace, question picker, builder, canvas and respondent interface specifically for Typeform. Default component-library styling is not our fidelity target.
 
@@ -40,3 +50,9 @@ For each reference, retain source/date, viewport, content, selected state and ev
 5. Record what was checked and any deliberate simplification. Preserve approved screenshots as later comparison baselines.
 
 Browser automation, computed styles, accessibility snapshots and screenshots can support inspection. Static screenshots cannot verify persistence or keyboard behaviour. Functional browser checks and visual review are complementary; exact similarity is not yet demonstrated.
+
+## Implemented visual checks
+
+Local workspace, selected-question builder, results and public short-text screens were inspected at 1440 x 900. Public short text was also inspected at 390 x 844; automated checks cover mobile overflow and backwards answer preservation. Creator spacing, panel widths and typography follow the measured references above. Results/sharing layouts and transition timings are interpretations pending authenticated comparison, not official measurements. Secondary text was adjusted to the measured creator palette for readability.
+
+The dedicated Chrome DevTools reference connection later returned `Transport closed`; further original-app inspection is currently unavailable. Playwright remains functional for the local app. No side-by-side screenshot baseline or exact pixel match is claimed. Inter is bundled under its SIL Open Font License in `frontend/public/fonts/OFL.txt`.

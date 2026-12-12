@@ -13,11 +13,11 @@ Core application implemented locally. Creator workspace, all eight question type
 - Backend hardening: 40 tests pass, including malformed requests, summary denominators, concurrent saves/retries and idempotent seeding. Two sample forms with 13 responses are available locally.
 - Frontend: modular feature components, shared question controls, save/retry/conflict states, loading/empty/error states, confirmation dialogs and explicit Coming Soon controls.
 - Eight browser journeys passed across the current work: creator-to-results, all answer types including zero/false, lost submission acknowledgement, delayed autosave acknowledgement, failed-save recovery/navigation guard, stale-tab conflict, mobile/backwards navigation, and keyboard reorder/duplicate/delete.
-- TypeScript, ESLint and Prettier checks passed. Production build passed; final styling correction is being rechecked.
+- TypeScript, ESLint, Prettier and Ruff checks passed. The final production build passes. All eight browser journeys passed against the final production build, including preview/route-state refinements.
 
 ## Remaining work in this milestone
 
-Finish production verification, refresh setup/decision documentation and commit the frontend increment. Frontend feature code and documentation refinements are currently uncommitted; database hardening/seed data form a separate verified milestone.
+Commit the verified frontend increment and documentation/CI handoff. Database hardening and sample data are committed separately. No further core feature implementation is currently pending.
 
 ## External gates
 
