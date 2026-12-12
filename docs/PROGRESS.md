@@ -17,11 +17,26 @@ Core application implemented locally. Creator workspace, all eight question type
 
 ## Handoff and next work
 
-Backend hardening/sample data and frontend journeys are committed as separate milestones. Setup, architecture walkthrough, requirements, decisions and visual evidence are current. The CI workflow is configured but has not run on GitHub. No further core feature implementation is currently pending; check Git status for any work added after this handoff.
+Backend hardening/sample data and frontend journeys are committed as separate milestones. Setup, architecture walkthrough, requirements, decisions and visual evidence are current. The CI workflow is configured but has not run on GitHub. Required feature surfaces exist, but the follow-up audit below identifies correctness and fidelity work before submission.
 
 Local review: frontend production server at `http://127.0.0.1:3000`, backend at `http://127.0.0.1:8000` (processes may need restarting in a new environment). Readiness and demo data were rechecked after the final browser run: two forms, thirteen responses. Use README commands to reproduce.
 
 Next: review the application together, restore authenticated reference access for remaining visual comparisons, then evaluate/select free persistent-SQLite hosting and arrange the public repository/deployment. No external publishing is included in the local implementation milestone.
+
+## Follow-up audit (2026-12-12)
+
+No application code changed during this audit. The user wants bounded, explainable improvements and every optional bonus accounted for; see the complete bonus table in REQUIREMENTS. Continue one feature/surface at a time with a walkthrough, verification and a real commit.
+
+Code findings requiring regression reproduction/fixes:
+
+- Workspace rename updates the forms list cache but not the saved draft cache; builder uses infinite stale time. Returning to an already visited editor can reuse an old title/revision. Refresh data on re-entry without overwriting a mounted dirty editor.
+- Question duplication lacks the 100-question guard present on Add content and enforced by the backend. Prevent exceeding the limit before a save fails.
+- Visible choice-letter shortcuts are not implemented. Add keys consistent with the displayed labels, with input/composition/modifier guards.
+- Improve explicit question/error associations for assistive technology, explanatory tooltips, and public-facing network error copy. Existing keyboard/focus support is a foundation, not a completed accessibility audit.
+
+Verified visual gaps: logo/favicon/wordmark are approximations; results/sharing are inferred layouts. Direct local inspection at 390 x 844 confirmed no document-level horizontal overflow in the selected short-text builder, but full mobile/touch and long-content testing remains pending. The official public website exposes vector brand artwork; authenticated creator variants still need comparison.
+
+Browser tooling: native Chrome DevTools `list_pages` still returned `Transport closed` after the user verified server startup/configuration and requested a retry. Playwright can inspect the local app and official public website. Mobbin returned a paid-plan requirement; it is not needed to proceed using official references. No new application dependency was added; a PDF reader was used only in temporary storage for the four-page audit.
 
 ## External gates
 

@@ -34,9 +34,20 @@ The assignment allows Coming Soon placeholders for advanced branching, integrati
 
 The user selected a shared default creator/implicit workspace without login or visitor isolation. Search, question duplication and desktop/mobile preview are included enhancements. No authentication provider is needed.
 
-## Optional bonuses: deferred, not promised
+## Optional bonuses: complete audit, implementation pending
 
-Basic branching, custom themes, CSV export, partial-response/completion-rate tracking, file uploads and dark mode are optional in the brief. Prioritise required correctness and fidelity before selecting bonuses. No bonus implementation is approved yet.
+All four PDF pages were rechecked during the follow-up audit. The user wants every bonus accounted for, with understandable implementation taking priority over complex additions. None of the six bonuses below is implemented. Recommendations are proposals, not approved architectural changes or completed work.
+
+| Bonus from PDF | Current status | Recommended bounded scope / complexity |
+| --- | --- | --- |
+| Logic jumps / conditional branching | Logic control is a placeholder | Moderate/high: forward-only rules for yes/no or single-choice; server recomputes the visited path, validates required questions on that path, and rejects broken targets. Discuss before implementation. |
+| Custom themes: colors, fonts, background | Design control is a placeholder | Moderate: a few validated colors, a small font allowlist and solid background; snapshot settings per published version. Avoid a separate theme-management platform or arbitrary CSS. |
+| Export responses as CSV | Export control is a placeholder | Low: version-specific export of all matching submissions, historical labels, correct CSV quoting and spreadsheet formula protection. No extra chart/export dependency. |
+| Partial-response tracking / completion rate | Only completed submissions stored | Moderate/high: reliable started/completed session tracking needs explicit definitions, deduplication and storage changes. Completion rate alone must not be inferred from submitted responses. |
+| File-upload question | Picker placeholder | High relative to scope: persistent files, validation, download handling and hosting/storage limits. Keep explicitly deferred unless justified after core polish. |
+| Dark mode | Not implemented | Moderate for the full creator application. A dark respondent theme alone should not be reported as full-application dark mode. |
+
+Priority proposal: correctness fixes and visual fidelity, then CSV, then bounded themes/thank-you customisation. Decide the remaining bonuses individually; deferred items remain visibly incomplete.
 
 ## User-approved project constraints
 

@@ -56,3 +56,11 @@ Browser automation, computed styles, accessibility snapshots and screenshots can
 Local workspace, selected-question builder, results and public short-text screens were inspected at 1440 x 900. Public short text was also inspected at 390 x 844; automated checks cover mobile overflow and backwards answer preservation. Creator spacing, panel widths and typography follow the measured references above. Results/sharing layouts and transition timings are interpretations pending authenticated comparison, not official measurements. Secondary text was adjusted to the measured creator palette for readability.
 
 The dedicated Chrome DevTools reference connection later returned `Transport closed`; further original-app inspection is currently unavailable. Playwright remains functional for the local app. No side-by-side screenshot baseline or exact pixel match is claimed. Inter is bundled under its SIL Open Font License in `frontend/public/fonts/OFL.txt`.
+
+## Follow-up identity audit (2026-12-12)
+
+Direct public-site inspection found inline SVG brand artwork: an icon with viewBox `0 0 43 24` and a wordmark with viewBox `0 0 250 55` (rendered approximately 109 x 25 in that header). Source: [official homepage](https://www.typeform.com/). This is a public marketing reference; confirm the creator/respondent variant before using it as the app baseline. Current CSS mark, text wordmark and favicon are approximations and require correction.
+
+Official [keyboard documentation](https://help.typeform.com/hc/en-us/articles/4410017947412-Keyboard-shortcuts-and-text-formatting-in-Typeform) confirms letter shortcuts for visible choice labels. The clone currently shows labels without implementing those shortcuts. Official [theme documentation](https://help.typeform.com/hc/en-us/articles/4404774861588-Use-themes-to-give-your-form-a-great-design) confirms separate question/answer/button/background colors and font controls; the clone's Design control remains a placeholder.
+
+Next comparison pass: capture the original and clone at the same CSS viewport, zoom, content and state; compare layout/type first, then logo geometry, icon stroke, borders, radii, shadows, hover/focus/disabled states and transition timing. Keep screenshot comparisons for each surface and verify interactions separately. Exact fidelity remains an acceptance target, not a demonstrated result.
