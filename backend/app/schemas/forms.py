@@ -65,6 +65,23 @@ class QuestionInput(InputModel):
             if set(self.settings) - {"steps"} or type(steps) is not int or not 3 <= steps <= 10:
                 raise ValueError("Rating steps must be an integer from 3 to 10.")
             self.settings = {"steps": steps}
+        elif self.type in {"short_text", "long_text", "email", "number"}:
+            allowed = {"placeholder"}
+            if self.type in {"short_text", "long_text"}:
+                allowed.add("max_length")
+            if set(self.settings) - allowed:
+                raise ValueError("Unsupported settings for this question type.")
+            limit = 10000 if self.type == "long_text" else 1000
+            maximum = self.settings.get("max_length")
+            if "max_length" in self.settings and (
+                type(maximum) is not int or not 1 <= maximum <= limit
+            ):
+                raise ValueError(f"Maximum characters must be an integer from 1 to {limit}.")
+            placeholder = self.settings.get("placeholder")
+            if "placeholder" in self.settings and (
+                not isinstance(placeholder, str) or len(placeholder) > 200
+            ):
+                raise ValueError("Placeholder text must be at most 200 characters.")
         elif self.settings:
             raise ValueError("This question type has no configurable settings.")
         return self

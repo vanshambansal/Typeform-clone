@@ -71,7 +71,7 @@ Prefix `/api/v1`; configured frontend CORS origins, no credentials. Wire fields 
 
 | Methods | Path | Purpose |
 | --- | --- | --- |
-| GET, POST | /forms | Paginated list/search, create |
+| GET, POST | /forms | Paginated list/search/sort, create |
 | GET, PUT | /forms/{id}/draft | Retrieve/save full draft |
 | PATCH, DELETE | /forms/{id} | Rename with revision, permanent deletion |
 | POST | /forms/{id}/duplicate | Copy expected saved revision |
@@ -82,7 +82,7 @@ Prefix `/api/v1`; configured frontend CORS origins, no credentials. Wire fields 
 | POST | /public/forms/{slug}/responses | Validate/store submission |
 | POST | /public/forms/{slug}/sessions | Save valid partial answers against a pinned version/session |
 | GET | /public/forms/{slug}/sessions/{session_id} | Load progress using opaque session ID |
-| GET | /forms/{id}/responses | Paginated, optional version filter |
+| GET | /forms/{id}/responses | Paginated, optional version and answer-search filters |
 | GET | /forms/{id}/responses/{submission_id} | Historical definition/answers |
 | GET | /forms/{id}/summary | Specified version summary |
 | GET | /forms/{id}/export.csv | Download all responses for a specified version |
@@ -95,6 +95,10 @@ Save: `{expected_revision,draft:{title,config,questions:[{id,type,title,descript
 
 Draft response includes acknowledged revision, canonical draft and publication metadata. Publication returns version/public path. Lists use items/total/page/page_size. Version-filtered response lists include definition. Errors: `{error:{code,message,field_errors,current_revision?}}`, including question/field identifiers. Statuses: 201 create, 200 read/replay, 204 delete, 404 absent/unavailable, 409 revision/state/key conflict, 422 validation, 503 contention, generic 500 otherwise.
 
+Creator refinements: `/forms?sort=updated|created|name` applies ordering before pagination, with an ID tie-breaker. Form summaries include nullable tracked `completion_rate`; lists also include unfiltered `workspace_total` and `total_response_count`. Response `search` (up to 200 characters) filters persisted text, historical option labels, numbers, yes/no and file metadata before counting/pagination. CSV remains a complete export of the selected version, independent of the on-screen search, as labelled in the UI.
+
+Question settings additionally support `max_length` for short/long text (1-1000 / 1-10000), and `placeholder` up to 200 characters for text/email/number. Settings are validated by type, copied with publications and checked by both respondent controls and server submission validation. New forms explicitly use a neutral `#fafafa` background; existing stored themes and legacy defaults are preserved.
+
 ## Runtime and results flow
 
 Edit -> reducer -> live preview -> autosave -> router/schema -> transaction -> revision acknowledgement. Publish -> flush -> check revision/readiness -> copy/reuse definition -> activate -> public path. Repeating publication for the same revision reuses its snapshot, including reactivation.
@@ -103,9 +107,9 @@ Public entry fetches fresh once and pins its definition. Answers keyed by questi
 
 An opaque ID in tab-scoped session storage permits restoring acknowledged valid partial answers on refresh for the same published version. A new version starts a new session. Progress saves debounce for 650ms; refresh before acknowledgement may lose recent edits. Final submission atomically marks the session completed and clears its partial payload. Loading a completed session starts a fresh response. No offline or cross-device resume is promised.
 
-Short/long text and email store text; finite number/rating numeric; yes/no boolean; single-choice/dropdown option ID; file uploads metadata plus attachment bytes. False/zero are valid; omitted optional questions have no row. Rating defaults to five and supports 3-10 steps. Long-text Enter is newline, Ctrl/Cmd+Enter advances; ordinary Enter advances; arrows and visible choice-letter shortcuts respect controls/composition/modifiers. Selection may advance after feedback; final submission is explicit. Respect focus/reduced motion.
+Short/long text and email store text; finite number/rating numeric; yes/no boolean; single-choice/dropdown option ID; file uploads metadata plus attachment bytes. False/zero are valid; omitted optional questions have no row. Rating defaults to five and supports 3-10 steps. Long-text Enter is newline; Ctrl/Cmd+Enter advances. Ordinary Enter advances non-final questions; final keyboard submission requires Ctrl/Cmd+Enter. Arrows and visible choice-letter shortcuts respect controls/composition/modifiers. Selection may advance after feedback; final submission is explicit. Respect focus/reduced motion.
 
-Results default to latest-version question columns; All versions shows metadata. Historical definitions drive details/summary. Choice/boolean percentages use answered denominators, expose skipped counts; rating distribution/mean; numeric count/min/max/mean; empty means null. Simple CSS/SVG charts initially.
+Results opens Form performance, followed by Response summary and Responses. The version filter initially selects the latest publication; All versions shows response metadata. Partial responses are a separate response-type view. Historical definitions drive the right-hand detail panel, its previous/next navigation within the loaded page, and summaries. Choice/boolean percentages use answered denominators, expose skipped counts; rating distribution/mean; numeric count/min/max/mean; empty means null. Page views and completion duration are not tracked or fabricated.
 
 ## Milestones and release gates
 

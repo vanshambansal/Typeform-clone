@@ -85,7 +85,9 @@ def normalise_answers(definition: dict, supplied: list, partial: bool = False) -
                 except ValueError as exc:
                     message = str(exc)
             elif kind in {"short_text", "long_text", "email"}:
-                limit = 10000 if kind == "long_text" else 1000
+                limit = question["settings"].get(
+                    "max_length", 10000 if kind == "long_text" else 1000
+                )
                 if not isinstance(value, str) or len(value) > limit:
                     message = f"Enter text up to {limit} characters."
                 elif kind == "email":

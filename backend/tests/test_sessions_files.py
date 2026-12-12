@@ -64,6 +64,7 @@ def test_partial_progress_resumes_then_completes_without_becoming_two_responses(
     assert client.get(f"/api/v1/forms/{form_id}/responses").json()["total"] == 0
     stats = client.get(f"/api/v1/forms/{form_id}/activity").json()
     assert (stats["started_count"], stats["partial_count"], stats["completion_rate"]) == (1, 1, 0)
+    assert client.get("/api/v1/forms").json()["items"][0]["completion_rate"] == 0
     detail = client.get(f"/api/v1/forms/{form_id}/partials/{session_id}").json()
     assert detail["definition"] == public["definition"]
     completed = client.post(
@@ -86,6 +87,7 @@ def test_partial_progress_resumes_then_completes_without_becoming_two_responses(
     client.post(f"/api/v1/public/forms/{slug}/sessions", json=payload)
     stats = client.get(f"/api/v1/forms/{form_id}/activity").json()
     assert (stats["started_count"], stats["partial_count"], stats["completion_rate"]) == (1, 0, 100)
+    assert client.get("/api/v1/forms").json()["items"][0]["completion_rate"] == 100
     assert client.get(f"/api/v1/forms/{form_id}/responses").json()["total"] == 1
 
 

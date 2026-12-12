@@ -4,7 +4,7 @@ Updated: 2026-12-12 (Asia/Calcutta).
 
 ## Current state
 
-Core application and all six bounded assignment bonuses are implemented locally. No new runtime dependencies or Node/Python upgrades were needed. Deployment and public repository publishing are explicitly deferred by the user.
+Core application and all six bounded assignment bonuses are implemented locally. The user correctly rejected the earlier visual-completion assessment; a measured visual correction and interaction-refinement milestone is now in progress. No new runtime dependencies or Node/Python upgrades were needed. Deployment and public repository publishing are explicitly deferred by the user.
 
 - Creator: shared workspace, search, persisted list/grid preference, create/rename/duplicate/delete, nine question types, inline settings, pointer/keyboard reorder and guarded 100-question limit.
 - Builder: serial revision-checked autosave, failure recovery/navigation guards, fresh editor re-entry without overwriting active edits, live canvas and isolated desktop/mobile preview.
@@ -16,8 +16,8 @@ Scope/limits are in REQUIREMENTS and README; database/API/state flow in ARCHITEC
 
 ## Verification
 
-- 52 backend tests passed: constraints, transactions/concurrent writes, all answer types, branching, history, retries, partial sessions, attachments, CSV, idempotent seeding and populated migration preservation.
-- 16 browser journeys passed against a production build: creator-to-results, all required types, autosave/conflicts/recovery, preview isolation, keyboard reorder/shortcuts, question limit, mobile/back navigation and all six bonuses.
+- 56 backend tests passed, including the added workspace sort/totals, completion figures, literal response search before pagination, historical text settings and malformed setting rejection.
+- Previous production baseline: 16 browser journeys passed. Current development run: 18/19 passed; its mobile overflow failure was fixed and the focused mobile/device-preview checks pass. Final production verification of all 20 journeys is pending.
 - TypeScript, ESLint, Prettier, Ruff and production build passed. The final attachment remove/reselection, appearance and mobile checks passed; creator dark-mode headers, outlines and results were also visually reviewed.
 - CI is configured but has not run remotely. Browser checks use local Chrome; mobile tests emulate a viewport. No deployed or exact-pixel verification is claimed.
 - Upstream Starlette emits an HTTPX test-adapter deprecation warning; tests pass. No dependency upgrade was introduced just to hide it.
@@ -29,6 +29,8 @@ Migrations 0002/0003 were applied locally with a pre-migration database backup; 
 Backend milestones: `31986bb` (versioned customization/branching/CSV), `1bfd4cf` (sessions/attachments), and `6fba894` (incomplete-draft validation, malformed uploads and populated migration safety). The frontend milestone groups bonus integrations, correctness repairs, reference-based styling, regression journeys and related documentation. Routine documentation is not committed separately.
 
 Local review uses the production frontend at `http://127.0.0.1:3000` and backend at `http://127.0.0.1:8000`; processes may need restarting in a new session. Use README commands. Next: review the application with the developer and walk through edit -> autosave -> publish -> respond -> results; arrange repository/hosting only when requested.
+
+Current refinement work: reference-based header/workspace/outline/settings, scaled canvas typography, floating Design panel, full-screen device preview, respondent sizing/progress/explicit final shortcut, Results navigation/table/detail, whole-card and choice dragging, panel/column resizing, text settings, search and sorting. Backend contracts/tests are verified; frontend final checks, documentation and coherent commits are pending. A development reload watcher once left an older API schema serving requests; a clean non-reloading backend restart resolved it.
 
 ## Reference-account incident and access
 

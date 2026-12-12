@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
@@ -17,8 +17,9 @@ def list_forms(
     search: str = "",
     page: int = Query(1, ge=1),
     page_size: int = Query(24, ge=1, le=100),
+    sort: Literal["updated", "created", "name"] = "updated",
 ):
-    return forms.list_forms(db, search, page, page_size)
+    return forms.list_forms(db, search, page, page_size, sort)
 
 
 @router.post("", status_code=201)

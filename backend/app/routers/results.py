@@ -29,8 +29,9 @@ def responses(
     version_id: str | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
+    search: str = Query("", max_length=200),
 ):
-    return results.list_responses(db, form_id, version_id, page, page_size)
+    return results.list_responses(db, form_id, version_id, page, page_size, search)
 
 
 @router.get("/{form_id}/responses/{submission_id}")

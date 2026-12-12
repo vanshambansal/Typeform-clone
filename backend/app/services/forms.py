@@ -2,8 +2,9 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.database import write_transaction
-from app.models import Form, FormVersion, Question, Submission
+from app.models import Form, FormVersion, Question, ResponseSession, Submission
 from app.models.definition import utc_now
+from app.schemas.customization import FormConfig
 from app.schemas.forms import DraftInput
 from app.services.definitions import (
     check_revision,
@@ -43,6 +44,18 @@ def summaries(session: Session, pairs: list) -> list[dict]:
             .group_by(Question.form_version_id)
         ).all()
     )
+    starts_query = (
+        select(FormVersion.form_id, func.count(ResponseSession.id))
+        .join(ResponseSession, ResponseSession.form_version_id == FormVersion.id)
+        .where(FormVersion.form_id.in_(form_ids))
+        .group_by(FormVersion.form_id)
+    )
+    started_counts = dict(session.execute(starts_query).all())
+    completed_counts = dict(
+        session.execute(
+            starts_query.where(ResponseSession.completed_submission_id.is_not(None))
+        ).all()
+    )
     output = []
     for form, draft in pairs:
         published = active.get(form.id)
@@ -59,6 +72,11 @@ def summaries(session: Session, pairs: list) -> list[dict]:
                 "active_version_id": published.id if published else None,
                 "active_version_number": published.version_number if published else None,
                 "response_count": response_counts.get(form.id, 0),
+                "completion_rate": round(
+                    completed_counts.get(form.id, 0) / started_counts[form.id] * 100, 1
+                )
+                if started_counts.get(form.id)
+                else None,
                 "question_count": question_counts.get(draft.id, 0),
                 "created_at": iso_timestamp(form.created_at),
                 "updated_at": iso_timestamp(form.updated_at),
@@ -76,7 +94,9 @@ def draft_response(session: Session, form: Form, draft: FormVersion) -> dict:
     }
 
 
-def list_forms(session: Session, search: str, page: int, page_size: int) -> dict:
+def list_forms(
+    session: Session, search: str, page: int, page_size: int, sort: str = "updated"
+) -> dict:
     statement = (
         select(Form, FormVersion)
         .join(FormVersion, FormVersion.form_id == Form.id)
@@ -85,14 +105,19 @@ def list_forms(session: Session, search: str, page: int, page_size: int) -> dict
     if search:
         statement = statement.where(FormVersion.title.contains(search, autoescape=True))
     total = session.scalar(select(func.count()).select_from(statement.subquery()))
+    order = {
+        "updated": Form.updated_at.desc(),
+        "created": Form.created_at.desc(),
+        "name": func.lower(FormVersion.title),
+    }
     pairs = session.execute(
-        statement.order_by(Form.updated_at.desc(), Form.id)
-        .offset((page - 1) * page_size)
-        .limit(page_size)
+        statement.order_by(order[sort], Form.id).offset((page - 1) * page_size).limit(page_size)
     ).all()
     return {
         "items": summaries(session, pairs),
         "total": total,
+        "workspace_total": session.scalar(select(func.count()).select_from(Form)),
+        "total_response_count": session.scalar(select(func.count()).select_from(Submission)),
         "page": page,
         "page_size": page_size,
     }
@@ -103,7 +128,12 @@ def create_form(session: Session, title: str) -> dict:
         form = Form()
         session.add(form)
         session.flush()
-        draft = FormVersion(form_id=form.id, kind="draft", title=title or "Untitled form")
+        config = FormConfig().model_dump()
+        # Match new-form styling without changing historical configuration defaults.
+        config["theme"]["background"] = "#fafafa"
+        draft = FormVersion(
+            form_id=form.id, kind="draft", title=title or "Untitled form", config_json=config
+        )
         session.add(draft)
         session.flush()
         result = draft_response(session, form, draft)

@@ -1,11 +1,11 @@
 from collections import Counter, defaultdict
 from statistics import mean
 
-from sqlalchemy import func, select
+from sqlalchemy import String, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.errors import AppError
-from app.models import Answer, FormVersion, Submission
+from app.models import Answer, FormVersion, QuestionOption, Submission
 from app.services.definitions import get_form, iso_timestamp, read_definition
 from app.services.submissions import read_answer
 
@@ -48,7 +48,12 @@ def versions(session: Session, form_id: str) -> dict:
 
 
 def list_responses(
-    session: Session, form_id: str, version_id: str | None, page: int, page_size: int
+    session: Session,
+    form_id: str,
+    version_id: str | None,
+    page: int,
+    page_size: int,
+    search: str = "",
 ) -> dict:
     get_form(session, form_id)
     version = get_version(session, form_id, version_id) if version_id else None
@@ -59,6 +64,22 @@ def list_responses(
     )
     if version:
         statement = statement.where(Submission.form_version_id == version.id)
+    if search.strip():
+        term = search.strip()
+        matches = [
+            Answer.text_value.contains(term, autoescape=True),
+            QuestionOption.label.contains(term, autoescape=True),
+            cast(Answer.number_value, String).contains(term, autoescape=True),
+            cast(Answer.file_value, String).contains(term, autoescape=True),
+        ]
+        if term.lower() in {"yes", "no"}:
+            matches.append(Answer.boolean_value == (1 if term.lower() == "yes" else 0))
+        matching_answers = (
+            select(Answer.submission_id)
+            .outerjoin(QuestionOption, QuestionOption.id == Answer.selected_option_id)
+            .where(or_(*matches))
+        )
+        statement = statement.where(Submission.id.in_(matching_answers))
     total = session.scalar(select(func.count()).select_from(statement.subquery()))
     rows = session.execute(
         statement.order_by(Submission.submitted_at.desc(), Submission.id)
