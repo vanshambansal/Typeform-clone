@@ -1,6 +1,6 @@
 # Deployment and release
 
-Status: local production build verified; hosting, automatic deployment, public push and hosted persistence verification are pending. No provider is selected. Deployment requires free hosting with persistent native SQLite; ephemeral filesystems do not satisfy persistence.
+Status: local production build verified; source is published on GitHub; hosting, automatic deployment and hosted persistence verification are pending. No provider is selected. Deployment requires free hosting with persistent native SQLite; ephemeral filesystems do not satisfy persistence.
 
 ## Runtime configuration
 

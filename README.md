@@ -109,7 +109,7 @@ Local defaults require no external account or API key. Environment examples: [ba
 - `CORS_ORIGINS`: allowed frontend origins.
 - `NEXT_PUBLIC_API_BASE_URL`: browser-accessible API URL ending in `/api/v1`, set before building the frontend.
 
-Local verification: **56 backend tests and 21 browser journeys**, plus type, lint, format and production-build checks. [Testing commands and coverage](docs/TESTING.md). The CI workflow is configured; a remote green run has not yet been verified.
+Local verification: **56 backend tests and 21 browser journeys**, plus type, lint, format and production-build checks. [Testing commands and coverage](docs/TESTING.md). CI runs on push/pull requests using a pinned Ubuntu 24.04 runner. See the [latest GitHub Actions results](https://github.com/vanshambansal/Typeform-clone/actions/workflows/verify.yml) for remote verification.
 
 ## Assumptions and limits
 

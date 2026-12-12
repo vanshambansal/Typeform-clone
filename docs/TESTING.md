@@ -26,7 +26,7 @@ Browser tests use installed Chrome locally, Chromium in CI. They start servers w
 
 ## Continuous integration
 
-[`.github/workflows/verify.yml`](../.github/workflows/verify.yml) runs backend tests/Ruff, frontend type/lint/format/build and browser journeys on push/pull requests. It uses a separate CI database and read-only repository permissions. Remote execution is pending the first push; no green status is asserted before a run completes.
+[`.github/workflows/verify.yml`](../.github/workflows/verify.yml) runs backend tests/Ruff, frontend type/lint/format/build and browser journeys on push/pull requests. It uses a separate CI database and read-only repository permissions. Remote results are available in [GitHub Actions](https://github.com/vanshambansal/Typeform-clone/actions/workflows/verify.yml). The runner is pinned to Ubuntu 24.04, which supplies the project's Python 3.12.5 build; this avoids changes when ubuntu-latest moves to a newer operating system.
 
 Changes are committed as coherent features/fixes with related regression tests and documentation. Environment examples are tracked; runtime `.env`, SQLite data, dependencies, builds and raw browser artifacts are excluded. Selected synthetic screenshots are maintained deliberately in `docs/screenshots/`.
 

@@ -7,7 +7,8 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Python 3.12.5 has a published build for this image; avoid ubuntu-latest drift.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6

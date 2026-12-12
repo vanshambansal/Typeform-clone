@@ -12,7 +12,7 @@
 | Respondent UX | One question at a time, transitions, progress, keyboard/letter navigation, validation, backtracking, thank-you after persistence |
 | Results | Historical response table/detail, search, version filters and per-question summaries |
 | Seed and documentation | Opt-in two-form/13-response seed, setup, stack, schema/API, assumptions and screenshot gallery |
-| Delivery | Public repository configured locally; pushing, remote CI and hosted demo verification remain pending |
+| Delivery | Public source is on GitHub; CI results are linked from README. Hosted demo verification remains pending |
 
 ## Six bonuses
 
