@@ -1,0 +1,61 @@
+# Requirements and evaluation
+
+## Source and interpretation
+
+Primary source: the user-provided four-page `Assignment Typeform Clone.pdf`, rechecked on 2026-12-12. The supplied local source is `C:\Users\vansh\Downloads\Assignment Typeform Clone.pdf`; it is not copied into this repository. This document preserves its requirements for future sessions.
+
+The brief requires the look and feel of Typeform, not a generic form builder. It explicitly identifies the builder and animated respondent flow as the hardest and most important pieces. The evaluation table provides no numerical weights. AI assistance is encouraged, but the developer must understand every submitted line and explain implementation choices. Copying an existing repository is disqualifying.
+
+Status: all requirements below are **not implemented**. Requirement IDs are project tracking aids, not IDs from the assignment.
+
+## Assignment-required scope
+
+| ID | Requirement and acceptance criterion | PDF page |
+| --- | --- | --- |
+| REQ-01 | Use Next.js with TypeScript, a Python FastAPI/Django backend and SQLite with an original schema. FastAPI is our approved framework choice. | 1 |
+| REQ-02 | Create a form with a title and ordered questions. Add, edit, delete and drag-reorder questions; preserve their definitions and order. | 1-2 |
+| REQ-03 | Support short text, long text, multiple choice, dropdown, email, number, yes/no and rating. Each question supports required and description/help settings. | 1 |
+| REQ-04 | Provide live preview so a creator can inspect the form experience while building it. Preview/save semantics remain to be agreed. | 1 |
+| REQ-05 | List creator forms with draft/published status and response count. Create, rename, duplicate and delete forms; persist definitions. | 2 |
+| REQ-06 | Publish/unpublish forms and provide a working shareable public link. Filling a published form requires no login. Publication/editing semantics remain pending. | 1-2 |
+| REQ-07 | Show one question at a time, full-screen, with smooth transitions, Enter/arrow navigation and progress indication. Exact key behaviour must respect question controls. | 2 |
+| REQ-08 | Apply client and server validation, including required answers, email format and numeric values. A valid submission persists and shows a thank-you screen. | 2 |
+| REQ-09 | Show per-form submissions in a table/list, allow full individual-response inspection and provide basic per-question summaries, such as choice counts. Persist responses. | 2 |
+| REQ-10 | Reproduce Typeform's focused builder/respondent experience, modals, inline editing and notifications/toasts. Include theme and thank-you settings placeholders. | 1-2 |
+| REQ-11 | Seed a couple of published forms with mixed question types and existing responses so the demo is immediately usable. | 3 |
+| REQ-12 | Deliver original code in a public GitHub repository with `frontend/` and `backend/`, plus a working hosted demo; submit both links. | 3 |
+| REQ-13 | README includes setup, stack, architecture overview, database schema, API overview and assumptions. Summaries can link to detailed project docs. | 3 |
+
+Persistence acceptance includes retaining required data across normal application restarts; deployment verification must also check storage across redeployments.
+
+## Permitted simplifications
+
+The assignment allows Coming Soon placeholders for advanced branching, integrations/webhooks, team collaboration/sharing, payment questions and file-upload questions. Public form sharing in REQ-06 is still required.
+
+Real creator authentication may be simplified to a default logged-in creator. This permission is documented; the exact creator identity approach remains an architecture discussion. No authentication provider is currently selected.
+
+## Optional bonuses: deferred, not promised
+
+Basic branching, custom themes, CSV export, partial-response/completion-rate tracking, file uploads and dark mode are optional in the brief. Prioritise required correctness and fidelity before selecting bonuses. No bonus implementation is approved yet.
+
+## User-approved project constraints
+
+- Work incrementally with readable, modular code the developer can explain and modify.
+- Prefer customised shadcn/ui, suitable Radix primitives and custom Typeform components, styled with Tailwind; use Sonner for notifications.
+- Keep compatible Node/Python versions and avoid unnecessary dependencies, upgrades and tooling.
+- Use completely free hosting with persistent native SQLite. Verify Railway Free and alwaysdata before choosing; paid hosting and database substitution are not approved.
+- Establish architecture, schema, publication behaviour, API contracts, state ownership and code flow through discussion before application implementation.
+
+## Evaluation checklist
+
+| Criterion from the brief | Evidence to prepare |
+| --- | --- |
+| Functionality | Verified creator-to-response-to-results journey and required edge cases |
+| UI/UX | Reference-based visual comparisons and interaction checks |
+| Database design | Explainable schema, relationships and persistence behaviour |
+| Backend/API design | Consistent contracts, validation and error handling |
+| Code quality | Readable implementation and appropriate checks |
+| Code modularity | Clear responsibilities and meaningful reuse |
+| Code understanding | Developer walkthroughs and ability to modify features independently |
+
+Estimated effort is approximately 24 hours, not a fixed deadline. The actual submission deadline was communicated outside the PDF and is not recorded here.
