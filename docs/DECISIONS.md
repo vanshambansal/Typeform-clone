@@ -19,8 +19,16 @@ Recorded 2026-12-12 from user approvals in the planning conversation. These are 
 
 Lucide icons/custom SVG are the working icon direction; fonts must follow verified references. No additional authentication service, AI service, Typeform API integration or paid design tool is required for the currently agreed scope.
 
-## Pending: not decisions
+## Approved implementation plan
 
-HLD, schema, publication/editing strategy, API contracts, application folder/module boundaries, creator identity handling, state ownership, preview/save behaviour, end-to-end code flow, exact dependency versions, hosting selection and optional bonuses remain open. Discussion questions live in [ARCHITECTURE](ARCHITECTURE.md).
+- DEC-11: Shared demo creator/workspace without real authentication/isolation. All mandatory features plus search, question duplication and desktop/mobile preview; bonuses deferred.
+- DEC-12: Six relational tables with mutable drafts, immutable publications and version-specific responses, with database-enforced relationship coherence instead of published JSON documents.
+- DEC-13: Full-draft autosave preserves IDs, checks revisions and retains dirty local state. Publication is explicit, transactional and repeatable per saved revision.
+- DEC-14: Respondents pin their opened version. Request keys protect retries. Unpublish preserves history; confirmed form deletion removes data deliberately.
+- DEC-15: Router/schema/service/model backend, feature-based frontend, shared question presentation and isolated editor/runtime/preview state. See ARCHITECTURE for approved contracts/flows.
+
+## Remaining verification gates
+
+Exact package versions are pinned during compatibility preflight. Hosting stays provisional by explicit user choice. Authenticated captures/measured tokens are required for final visual-fidelity claims.
 
 When a material choice changes, mark the old entry superseded and record the replacement and reason. Do not rewrite history as though an earlier choice was never made.

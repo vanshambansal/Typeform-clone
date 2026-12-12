@@ -1,33 +1,86 @@
-# Architecture discussion record
+# Approved application architecture
 
-**Status: pending approval.** This file is a discussion boundary and future home for approved design, not an HLD or implementation specification.
+Approved by the user's request to implement the proposed plan. Hosting and measured authenticated visual references remain verification gates.
 
-## Established constraints
+## Product behaviour
 
-- Next.js/TypeScript frontend, FastAPI/Python backend and native SQLite are agreed; see [technology decisions](DECISIONS.md).
-- The assignment requires eventual `frontend/` and `backend/` directories. Their contents and module boundaries are undecided.
-- The public respondent journey must work without login; creator authentication may be simplified.
-- Required definitions and submissions persist. Hosting must be completely free and retain native SQLite data.
-- The UI, business behaviour, validation, API communication and persistence need clear responsibilities without unnecessary abstractions.
+Single shared demo creator/workspace, no login or visitor isolation. All required features plus search, question duplication and desktop/mobile preview. CSV, themes, branching, uploads, dark mode and partial responses remain deferred.
 
-These constraints do not decide network topology, request routing, deployment layout or data representation.
+One mutable draft per form; autosave does not affect public content. Publish validates an expected saved revision and atomically creates/reuses and activates its immutable definition. Published versions preserve question text/options/settings/order and historical answers. Public links stay stable. Existing respondents may finish their loaded historical version while the form is open. Unpublish closes all new loads/submissions without deleting history. Summaries are version-specific.
 
-## Discussions to resolve before implementation
+Duplicate the saved draft with fresh IDs and no history/responses. Confirmed deletion removes the form and associated data transactionally. Preview uses local contents and cannot store submissions.
 
-| Topic | Questions requiring agreement |
+## Boundaries and modules
+
+Next.js serves the UI; browsers call FastAPI directly over JSON. FastAPI owns business operations and authoritative validation through synchronous SQLAlchemy and native SQLite. No Next.js business backend, Redis, queues, WebSockets or repository interfaces.
+
+Backend: routers (HTTP), schemas (Pydantic), services (business operations/transactions), models (tables), validation (definition/answer rules), database/configuration (request-scoped sessions/settings). Top-level write services commit before success; helpers do not commit independently.
+
+Frontend: thin App Router pages, workspace/builder/sharing/respondent/results features, shared UI/question controls, shared form types/defaults/validation and one native fetch client. Creator and public shells are independent. Routes: `/`, `/forms/[id]/edit`, `/forms/[id]/share`, `/forms/[id]/results`, `/f/[slug]`.
+
+## Database
+
+UUID string identities; browser-generated draft question/option IDs, server-generated form/version/submission IDs. Published/duplicated copies receive fresh IDs. UTC timestamps.
+
+| Table | Principal fields and rules |
 | --- | --- |
-| HLD and deployment | Application boundaries, request paths, local/deployed origins and suitable free hosting |
-| Database design | Entities, relationships, identifiers, ordering, question options/settings, answer representation, constraints, deletion and migration behaviour |
-| Publishing | Meaning of draft/published; explicit saving versus autosave; publish validation; effect of later edits; stable links; unpublishing during a response; compatibility with historical answers |
-| API contracts | Resources, payloads, response/error conventions, validation ownership, status codes and duplicate-submit/retry behaviour |
-| Frontend structure | Routes, components, feature boundaries, rendering/client boundaries, preview reuse and API adapter responsibilities |
-| State management | Ownership of builder edits, server data, preview/respondent answers, save status, cache invalidation and any need for shared state |
-| Backend structure | Route, validation, business behaviour and database responsibilities; transaction boundaries and SQLite connection behaviour |
-| End-to-end flow | Trace creation, editing, preview, saving, publication, public retrieval, validation, submission and results back to persistence |
-| Scope details | Creator identity simplification, question-specific configuration, summary calculations and any selected bonuses |
+| forms | id, unique public_slug, created_at, updated_at |
+| form_versions | id, form_id, kind, version_number, content_revision, title, is_active, created_at, published_at; partial indexes enforce one draft/one active publication; active implies published; published number/revision unique per form |
+| questions | id, form_version_id, position, type, title, description, required, settings_json; supported type and unique nonnegative position per version |
+| question_options | id, question_id, position, label; unique nonnegative position per question |
+| submissions | id, form_version_id, request_key, submitted_at; unique version/request_key |
+| answers | submission_id, question_id, form_version_id, text_value, number_value, boolean_value, selected_option_id; primary key submission/question; exactly one value field present |
 
-No tables, endpoint paths, publication snapshot/version model, save protocol, folder tree or state-store design is approved in this document.
+Composite foreign keys pair answer version with submission/question and selected option with question, with matching unique parent keys. Historical references restrict accidental definition deletion. Whole-form deletion explicitly removes responses before definitions. Enable foreign keys per connection. Short writes reserve the writer before eligibility/revision checks, with bounded lock wait. Use rollback journal initially. SQLite is outside Git and replaceable releases. Alembic owns migrations.
 
-## Recording an approved design
+## State, autosave and previews
 
-After discussion, add the agreed HLD, schema, contract overview, module responsibilities and code flows here. Record significant reasoning and alternatives in [DECISIONS](DECISIONS.md), and reflect scope implications in [REQUIREMENTS](REQUIREMENTS.md). Mark unresolved alternatives explicitly rather than mixing them into the approved design.
+TanStack Query owns server requests/cache. Builder reducer owns editable contents; local state owns menus/selection. Autosave hook owns one in-flight request and acknowledged revision. Respondent flow owns answers/navigation/errors/submission phase. Preview state is disposable.
+
+Save the full ordered draft after about 600ms inactivity. Preserve IDs, reject foreign IDs, synchronise rows transactionally. Reorder through unused temporary positions before final positions. Incomplete prompts/options can be saved; publication requires complete definitions. Increment revisions for actual changes and reject outdated saves.
+
+Refetches cannot overwrite dirty local state. Late acknowledgements cannot clear newer edits. Failed saves retain contents; after ambiguous failures, read back and recover matching sent contents or surface a conflict. Publish/duplicate/navigation flush saves first; failure stops the action. Publish temporarily prevents editing. Unload warning is best effort, not offline persistence.
+
+Full preview captures current editor contents and runs the respondent presentation with simulated submit. Mobile preview constrains viewport; verify a real narrow viewport separately.
+
+## Contracts
+
+Prefix `/api/v1`; configured frontend CORS origins, no credentials. Wire fields use snake_case. Public endpoints return definitions/receipts only.
+
+| Methods | Path | Purpose |
+| --- | --- | --- |
+| GET, POST | /forms | Paginated list/search, create |
+| GET, PUT | /forms/{id}/draft | Retrieve/save full draft |
+| PATCH, DELETE | /forms/{id} | Rename with revision, permanent deletion |
+| POST | /forms/{id}/duplicate | Copy expected saved revision |
+| POST | /forms/{id}/publish | Publish expected revision |
+| POST | /forms/{id}/unpublish | Close public access |
+| GET | /forms/{id}/versions | Published metadata/counts |
+| GET | /public/forms/{slug} | Active definition |
+| POST | /public/forms/{slug}/responses | Validate/store submission |
+| GET | /forms/{id}/responses | Paginated, optional version filter |
+| GET | /forms/{id}/responses/{submission_id} | Historical definition/answers |
+| GET | /forms/{id}/summary | Specified version summary |
+| GET | /health | Service/database readiness |
+
+Save: `{expected_revision,draft:{title,questions:[{id,type,title,description,required,settings,options:[{id,label}]}]}}`. Arrays determine positions. Rename includes expected_revision/title; publish/duplicate expected_revision. Submit: `{version_id,request_key,answers:[{question_id,value}]}`. Server derives types/rules from stored definitions.
+
+Draft response includes acknowledged revision, canonical draft and publication metadata. Publication returns version/public path. Lists use items/total/page/page_size. Version-filtered response lists include definition. Errors: `{error:{code,message,field_errors,current_revision?}}`, including question/field identifiers. Statuses: 201 create, 200 read/replay, 204 delete, 404 absent/unavailable, 409 revision/state/key conflict, 422 validation, 503 contention, generic 500 otherwise.
+
+## Runtime and results flow
+
+Edit -> reducer -> live preview -> autosave -> router/schema -> transaction -> revision acknowledgement. Publish -> flush -> check revision/readiness -> copy/reuse definition -> activate -> public path. Repeating publication for the same revision reuses its snapshot, including reactivation.
+
+Public entry fetches fresh once and pins its definition. Answers keyed by question ID survive backwards navigation. Submit uses client validation, then stored server rules and one transaction. Same key/normalised answers returns its committed receipt even after closure; changed answers conflict. Ambiguous requests keep the key/payload frozen until resolved. Thank-you follows persistence only. Refresh restarts; no partial response rows.
+
+Short/long text and email store text; finite number/rating numeric; yes/no boolean; single-choice/dropdown option ID. False/zero are valid; omitted optional questions have no row. Rating defaults to five and supports 3-10 steps. Long-text Enter is newline, Ctrl/Cmd+Enter advances; ordinary Enter advances; arrows respect controls/composition. Selection may advance after feedback; final submission is explicit. Respect focus/reduced motion.
+
+Results default to latest-version question columns; All versions shows metadata. Historical definitions drive details/summary. Choice/boolean percentages use answered denominators, expose skipped counts; rating distribution/mean; numeric count/min/max/mean; empty means null. Simple CSS/SVG charts initially.
+
+## Milestones and release gates
+
+Approved docs -> infrastructure/schema -> short-text vertical journey -> all types/builder/runtime -> creator/results completion -> visual/edge-case polish, idempotent seed and deployment. Each milestone includes checks, explanations, documentation and descriptive commits.
+
+Test constraints, all types, ordering, revisions/lost saves, history, retries, publication/unpublication races, duplication/deletion, preview isolation and persistence. Backend pytest/HTTPX, Playwright journeys, type/lint/build checks. No exact fidelity claim without measured references.
+
+Keep compatible Node 22.18.0/Python 3.12.5; pin verified dependencies. Seed at least two published mixed-question forms/responses; never reseed at startup. Compare free hosting limits, ASGI support, native locking/storage, restart/redeployment persistence, cold starts and HTTPS before choosing Railway Free or alwaysdata. One backend instance initially. Local commits do not imply publishing/deployment.

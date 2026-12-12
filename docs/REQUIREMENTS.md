@@ -6,7 +6,7 @@ Primary source: the user-provided four-page `Assignment Typeform Clone.pdf`, rec
 
 The brief requires the look and feel of Typeform, not a generic form builder. It explicitly identifies the builder and animated respondent flow as the hardest and most important pieces. The evaluation table provides no numerical weights. AI assistance is encouraged, but the developer must understand every submitted line and explain implementation choices. Copying an existing repository is disqualifying.
 
-Status: all requirements below are **not implemented**. Requirement IDs are project tracking aids, not IDs from the assignment.
+Status: implementation authorised and starting. Track verified completion in PROGRESS. Requirement IDs are project tracking aids, not IDs from the assignment.
 
 ## Assignment-required scope
 
@@ -32,7 +32,7 @@ Persistence acceptance includes retaining required data across normal applicatio
 
 The assignment allows Coming Soon placeholders for advanced branching, integrations/webhooks, team collaboration/sharing, payment questions and file-upload questions. Public form sharing in REQ-06 is still required.
 
-Real creator authentication may be simplified to a default logged-in creator. This permission is documented; the exact creator identity approach remains an architecture discussion. No authentication provider is currently selected.
+The user selected a shared default creator/implicit workspace without login or visitor isolation. Search, question duplication and desktop/mobile preview are included enhancements. No authentication provider is needed.
 
 ## Optional bonuses: deferred, not promised
 

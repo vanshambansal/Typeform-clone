@@ -2,7 +2,7 @@
 
 An SDE full-stack assignment to recreate Typeform's core creator and respondent journeys with close visual and functional similarity. The builder and polished, animated one-question-at-a-time respondent experience are the highest-emphasis parts of the brief.
 
-**Status:** documentation established; architecture discussion pending; no application implementation, dependency installation or deployment has started.
+**Status:** architecture approved; incremental implementation starting. Deployment and exact visual fidelity are not yet verified.
 
 ## Documentation
 

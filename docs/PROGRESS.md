@@ -4,7 +4,7 @@ Updated: 2026-12-12 (Asia/Calcutta).
 
 ## Current phase
 
-Documentation baseline established. **Architecture discussion is next; application implementation is not yet authorised.** No application directories, dependencies, schema, API, seed data or deployment exist.
+The user approved the proposed architecture and requested implementation. Approved design is recorded in ARCHITECTURE and AGENTS. Incremental implementation is starting; deployment and exact visual fidelity are not yet verified.
 
 ## Completed
 
@@ -27,13 +27,13 @@ Tool availability and hosting offerings can change; recheck them before relying 
 
 ## Next concrete work
 
-Discuss and approve the topics in [ARCHITECTURE](ARCHITECTURE.md): HLD, database design, publishing/save semantics, API contracts, frontend/backend boundaries, state management and end-to-end code flow. Record approved outcomes and material trade-offs before application implementation.
+Build the foundation and short-text vertical journey, then complete all question types and creator/results flows using [ARCHITECTURE](ARCHITECTURE.md).
 
 Authenticated Typeform screen references and measurements are also still needed to establish the visual specification. Use [DESIGN_SYSTEM](DESIGN_SYSTEM.md) to distinguish evidence from inference.
 
 ## Open issues and constraints
 
-- No approved architecture, schema, API contracts, application folder tree or publication model.
+- Architecture, schema, contracts and state ownership are approved; implementation/checks are pending.
 - No selected hosting platform; free native-SQLite persistence is a requirement, not a verified deployment outcome.
 - No authenticated screen baseline or measured official design tokens.
 - Actual submission deadline is unknown; the PDF's approximately 24-hour estimate is effort guidance.

@@ -4,7 +4,7 @@
 
 Build an original, visually faithful Typeform clone for an SDE full-stack assignment. The developer must understand, explain and modify the submitted code independently.
 
-Application implementation is not yet authorised. The user has approved documentation and the engineering workflow; architecture discussion is next. Check `docs/PROGRESS.md` and subsequent user instructions before acting. Do not turn proposals into approved decisions.
+The user approved the architecture plan and requested implementation. Build incrementally using `docs/ARCHITECTURE.md`; update `docs/PROGRESS.md` after verified milestones. Hosting remains provisional and authenticated references remain a visual-verification gate. Do not claim deployment or exact visual fidelity without evidence.
 
 ## Start here
 
@@ -18,7 +18,7 @@ Direct user instructions govern scope. The assignment is a requirements source; 
 ## Engineering standards
 
 - Prefer straightforward, descriptive code that the developer can explain during an interview.
-- Separate UI rendering, business behaviour, API communication, validation and persistence responsibilities. Exact application folders remain pending approval.
+- Separate UI rendering, business behaviour, API communication, validation and persistence responsibilities using the approved architecture.
 - Extract modules around meaningful responsibilities or reuse. Avoid arbitrary file-length limits, excessive fragmentation and premature abstractions.
 - Keep state ownership and data flow explicit. Use consistent naming and patterns throughout the codebase.
 - Handle loading, empty, error, validation and relevant boundary states as part of a feature.
